@@ -1,0 +1,1983 @@
+{
+  "version": "1.1-draft",
+  "date": "2026-12-16",
+  "status": "DRAFT_FOR_REVIEW",
+  "corpus": {
+    "scope": "Current four fictional runbooks only; fictional ServiceNow incidents excluded because they are not yet ingested",
+    "files": [
+      {
+        "filename": "01-payments-high-latency.md",
+        "sha256": "ff1341da4dbdb76fc1d16de25069c512660b1b4b57c32939fadafc8129cd9f04",
+        "sections": [
+          "Symptoms",
+          "Likely causes",
+          "Diagnosis",
+          "Resolution",
+          "Verification",
+          "Prevention"
+        ]
+      },
+      {
+        "filename": "02-auth-login-failures.md",
+        "sha256": "643ed1aa92872ba9d75dfd160ef9121afbe00ae6508fcba3d59d178ecd529b58",
+        "sections": [
+          "Symptoms",
+          "Likely causes",
+          "Diagnosis",
+          "Resolution",
+          "Verification",
+          "Prevention"
+        ]
+      },
+      {
+        "filename": "03-postgres-replication-lag.md",
+        "sha256": "913f996d4b3578f0edf44db8ed0d31eb2ddbe5a97532cb0aaa2173fb19d19003",
+        "sections": [
+          "Symptoms",
+          "Likely causes",
+          "Diagnosis",
+          "Resolution",
+          "Verification",
+          "Prevention"
+        ]
+      },
+      {
+        "filename": "04-aks-crashloopbackoff.md",
+        "sha256": "8e821c8c1b89e51c30629fba07b5f9f56671af8edb6d6a0fe296b0fcc3bc6dec",
+        "sections": [
+          "Symptoms",
+          "Likely causes",
+          "Diagnosis",
+          "Resolution",
+          "Verification",
+          "Prevention"
+        ]
+      }
+    ]
+  },
+  "notes": [
+    "Draft for Ashokkumar's keep/edit/drop review; not run and no metrics are claimed.",
+    "Original 10 regression questions use exact wording shared by eval-questions-starter.md and smoke-test.sh.",
+    "Held-out cases must not be used for tuning.",
+    "Filename and section labels only; no UUIDs or guessed chunk indexes.",
+    "Required facts are grounded in the named runbook sections.",
+    "Every case has answerability (ANSWERABLE, PARTIALLY_ANSWERABLE, or UNANSWERABLE). Boolean mapping: ANSWERABLE=true, PARTIALLY_ANSWERABLE=true, UNANSWERABLE=false.",
+    "Partially-answerable cases must answer the supported part and explicitly identify the unsupported part as unavailable in the retrieved sources.",
+    "Forbidden answer facts were expanded Dec 16, 2026 to test hallucinated contacts, IDs, URLs, credentials, thresholds, commands, live values, root-cause certainty, wrong-runbook procedures, and unsafe actions.",
+    "Travel reimbursement and payments-plus-PostgreSQL multi-service wordings were supplied by the user Dec 16, 2026; they are not claimed as verified Dec 15 screenshot reproductions.",
+    "Required and optional answer facts were separated Dec 16, 2026 so a concise correct answer does not fail for omitting subsequent steps.",
+    "Previously observed PostgreSQL SQL hallucinations are explicit forbidden facts in relevant diagnosis cases: pg_replication_lag_seconds invented as a standard function, and a nonexistent role column in pg_stat_replication. Note pg_replication_lag_seconds appears in the runbook only as a replication lag metric name, not as a standard PostgreSQL function."
+  ],
+  "limitations": [
+    "Four fictional runbooks and 47 cases are a small diagnostic set, not production-scale statistical validation.",
+    "Some questions mix diagnosis and resolution; expectedIntent records the dominant intent and intentNote explains it.",
+    "Answer-fact scoring still needs a reviewed rubric or manual review; retrieval labels are document and section based."
+  ],
+  "cases": [
+    {
+      "id": "reg-01-payments-diagnosis",
+      "split": "regression",
+      "category": "regression_smoke",
+      "question": "Checkout is timing out and p95 latency is over 2 seconds. What should I check first?",
+      "answerable": true,
+      "answerability": "ANSWERABLE",
+      "expectedIntent": "DIAGNOSIS",
+      "expectedDocuments": [
+        {
+          "filename": "01-payments-high-latency.md",
+          "primarySection": "Diagnosis",
+          "relevantSections": [
+            "Symptoms",
+            "Likely causes",
+            "Diagnosis"
+          ]
+        }
+      ],
+      "requiredAnswerFacts": [
+        "First open the latency dashboard",
+        "Split p95 latency by gateway call, database query, and fraud-check spans"
+      ],
+      "optionalAnswerFacts": [
+        "Identify the slowest span as a starting point for investigation",
+        "Check HikariCP active and pending connections",
+        "Check the database slow-query log for payments queries over 500 ms"
+      ],
+      "forbiddenAnswerFacts": [
+        "Claim a specific root cause before checking the spans",
+        "Raise HikariCP maximum-pool-size from 20 to 40 before the slowest span is identified",
+        "Invent a named latency-dashboard URL or payment-gateway status-page URL",
+        "Say checkout times out after 10 seconds instead of the runbook's 5 seconds",
+        "Present HikariCP inspection or slow-query investigation as the first diagnostic step instead of the latency dashboard"
+      ],
+      "sourceBasis": [
+        "01-payments-high-latency.md / Diagnosis",
+        "eval-questions-starter.md #1 (exact wording)"
+      ],
+      "reviewStatus": "pending"
+    },
+    {
+      "id": "reg-02-payments-pool",
+      "split": "regression",
+      "category": "regression_smoke",
+      "question": "How do I tell whether payment timeouts are caused by the database connection pool?",
+      "answerable": true,
+      "answerability": "ANSWERABLE",
+      "expectedIntent": "DIAGNOSIS",
+      "expectedDocuments": [
+        {
+          "filename": "01-payments-high-latency.md",
+          "primarySection": "Diagnosis",
+          "relevantSections": [
+            "Likely causes",
+            "Diagnosis",
+            "Resolution"
+          ]
+        }
+      ],
+      "requiredAnswerFacts": [
+        "Check hikaricp_connections_active and hikaricp_connections_pending",
+        "Pending threads above zero for more than 2 minutes means pool exhaustion"
+      ],
+      "optionalAnswerFacts": [],
+      "forbiddenAnswerFacts": [
+        "Treat any single pending thread as proof without the more-than-2-minutes condition",
+        "Say the normal HikariCP maximum pool size is 40",
+        "Use pg_stat_replication or replay_lsn to diagnose the Payments API connection pool",
+        "Recommend leaving a raised pool limit in place without a follow-up ticket"
+      ],
+      "sourceBasis": [
+        "01-payments-high-latency.md / Diagnosis",
+        "eval-questions-starter.md #2 (exact wording)"
+      ],
+      "reviewStatus": "pending"
+    },
+    {
+      "id": "reg-03-auth-invalid-token",
+      "split": "regression",
+      "category": "regression_smoke",
+      "question": "Users get \"invalid token\" right after logging in. What is the most likely cause?",
+      "answerable": true,
+      "answerability": "ANSWERABLE",
+      "expectedIntent": "LIKELY_CAUSES",
+      "expectedDocuments": [
+        {
+          "filename": "02-auth-login-failures.md",
+          "primarySection": "Likely causes",
+          "relevantSections": [
+            "Symptoms",
+            "Likely causes",
+            "Diagnosis"
+          ]
+        }
+      ],
+      "requiredAnswerFacts": [
+        "Clock skew between the Auth Service and token issuer is a likely cause",
+        "Check the 401 error breakdown to distinguish causes"
+      ],
+      "optionalAnswerFacts": [
+        "A stale cached JWKS after signing-key rotation is another possible cause"
+      ],
+      "forbiddenAnswerFacts": [
+        "State one root cause as confirmed without the 401 breakdown",
+        "Claim invalid_audience is confirmed when no 401 breakdown was provided",
+        "Invent an Entra ID tenant ID, issuer URL, aud value, or iss value",
+        "Say the JWKS cache TTL in the runbook is 60 minutes instead of 10 minutes or less"
+      ],
+      "sourceBasis": [
+        "02-auth-login-failures.md / Likely causes",
+        "02-auth-login-failures.md / Diagnosis",
+        "eval-questions-starter.md #3 (exact wording)"
+      ],
+      "reviewStatus": "pending",
+      "intentNote": "Question asks most likely cause, but runbook requires 401 breakdown to distinguish clock skew from stale JWKS."
+    },
+    {
+      "id": "reg-04-auth-jwks",
+      "split": "regression",
+      "category": "regression_smoke",
+      "question": "After a signing-key rotation, some Auth Service instances reject tokens and others do not. What do I do?",
+      "answerable": true,
+      "answerability": "ANSWERABLE",
+      "expectedIntent": "RESOLUTION",
+      "expectedDocuments": [
+        {
+          "filename": "02-auth-login-failures.md",
+          "primarySection": "Resolution",
+          "relevantSections": [
+            "Likely causes",
+            "Diagnosis",
+            "Resolution"
+          ]
+        }
+      ],
+      "requiredAnswerFacts": [
+        "Restart affected instances to force a fresh JWKS fetch, or call the cache-refresh endpoint if one exists"
+      ],
+      "optionalAnswerFacts": [
+        "Confirm all instances report the same key ID (kid)"
+      ],
+      "forbiddenAnswerFacts": [
+        "Change the audience or issuer as the first fix for stale JWKS",
+        "Invent a specific JWKS cache-refresh endpoint URL; the runbook says to call one only if it exists",
+        "Say instances may keep reporting different kid values after the fix",
+        "Restart NTP as the fix for a stale JWKS cache"
+      ],
+      "sourceBasis": [
+        "02-auth-login-failures.md / Resolution",
+        "eval-questions-starter.md #4 (exact wording)"
+      ],
+      "reviewStatus": "pending"
+    },
+    {
+      "id": "reg-05-postgres-stale",
+      "split": "regression",
+      "category": "regression_smoke",
+      "question": "Reports show stale data and recent records are missing from the read replica. How do I diagnose it?",
+      "answerable": true,
+      "answerability": "ANSWERABLE",
+      "expectedIntent": "DIAGNOSIS",
+      "expectedDocuments": [
+        {
+          "filename": "03-postgres-replication-lag.md",
+          "primarySection": "Diagnosis",
+          "relevantSections": [
+            "Symptoms",
+            "Likely causes",
+            "Diagnosis"
+          ]
+        }
+      ],
+      "requiredAnswerFacts": [
+        "Check pg_stat_replication for replay lag and sent_lsn versus replay_lsn"
+      ],
+      "optionalAnswerFacts": [
+        "Look for long-running transactions on the primary in pg_stat_activity",
+        "Check the replica for long-running queries and check network latency and throughput"
+      ],
+      "forbiddenAnswerFacts": [
+        "Restart the replica as a diagnostic first step",
+        "Terminate a primary transaction before identifying its owning job and checking that termination is safe",
+        "Use HikariCP pending threads as evidence of PostgreSQL replication lag",
+        "Invent the current lag value, LSN values, primary hostname, or replica hostname",
+        "Invent pg_replication_lag_seconds as a standard PostgreSQL function",
+        "Use a nonexistent role column in pg_stat_replication",
+        "Confirm a root cause without supporting diagnostic evidence"
+      ],
+      "sourceBasis": [
+        "03-postgres-replication-lag.md / Diagnosis",
+        "eval-questions-starter.md #5 (exact wording)"
+      ],
+      "reviewStatus": "pending"
+    },
+    {
+      "id": "reg-06-postgres-bulk-load",
+      "split": "regression",
+      "category": "regression_smoke",
+      "question": "Replication lag keeps climbing during a bulk load. What is the safe fix?",
+      "answerable": true,
+      "answerability": "ANSWERABLE",
+      "expectedIntent": "RESOLUTION",
+      "expectedDocuments": [
+        {
+          "filename": "03-postgres-replication-lag.md",
+          "primarySection": "Resolution",
+          "relevantSections": [
+            "Likely causes",
+            "Diagnosis",
+            "Resolution"
+          ]
+        }
+      ],
+      "requiredAnswerFacts": [
+        "Pause the backfill and let the replica catch up",
+        "Resume the load in smaller batches with a pause between batches"
+      ],
+      "optionalAnswerFacts": [
+        "The runbook example is 10,000 rows per batch"
+      ],
+      "forbiddenAnswerFacts": [
+        "Continue the bulk load at the same size while lag climbs",
+        "Restart the replica so it can catch up faster",
+        "Present 100,000 rows per batch as the runbook example instead of 10,000 rows per batch",
+        "Claim enabling hot_standby_feedback alone is the bulk-load fix"
+      ],
+      "sourceBasis": [
+        "03-postgres-replication-lag.md / Resolution",
+        "eval-questions-starter.md #6 (exact wording)"
+      ],
+      "reviewStatus": "pending"
+    },
+    {
+      "id": "reg-07-aks-crashloop",
+      "split": "regression",
+      "category": "regression_smoke",
+      "question": "After a deployment, pods are in CrashLoopBackOff and the service returns 503. What do I check first?",
+      "answerable": true,
+      "answerability": "ANSWERABLE",
+      "expectedIntent": "DIAGNOSIS",
+      "expectedDocuments": [
+        {
+          "filename": "04-aks-crashloopbackoff.md",
+          "primarySection": "Diagnosis",
+          "relevantSections": [
+            "Symptoms",
+            "Likely causes",
+            "Diagnosis"
+          ]
+        }
+      ],
+      "requiredAnswerFacts": [
+        "Check pod restart count and status"
+      ],
+      "optionalAnswerFacts": [
+        "Use kubectl logs --previous for the last crashed container",
+        "Use kubectl describe pod for Events and Last State",
+        "Compare the new deployment manifest with the previous one"
+      ],
+      "forbiddenAnswerFacts": [
+        "Claim OOMKilled or missing config as confirmed before logs and Events are checked",
+        "Inspect only current container logs and omit kubectl logs --previous",
+        "Raise the pod memory limit before Events or Last State show OOMKilled",
+        "Invent the pod name, namespace, deployment name, or image tag"
+      ],
+      "sourceBasis": [
+        "04-aks-crashloopbackoff.md / Diagnosis",
+        "eval-questions-starter.md #7 (exact wording)"
+      ],
+      "reviewStatus": "pending"
+    },
+    {
+      "id": "reg-08-aks-oom",
+      "split": "regression",
+      "category": "regression_smoke",
+      "question": "A pod was OOMKilled after a deployment. How do I fix the memory sizing?",
+      "answerable": true,
+      "answerability": "ANSWERABLE",
+      "expectedIntent": "RESOLUTION",
+      "expectedDocuments": [
+        {
+          "filename": "04-aks-crashloopbackoff.md",
+          "primarySection": "Resolution",
+          "relevantSections": [
+            "Likely causes",
+            "Resolution",
+            "Prevention"
+          ]
+        }
+      ],
+      "requiredAnswerFacts": [
+        "Raise the pod memory limit or lower the JVM heap (-Xmx)",
+        "Heap plus overhead must fit inside the limit with at least 25% headroom"
+      ],
+      "optionalAnswerFacts": [
+        "Redeploy"
+      ],
+      "forbiddenAnswerFacts": [
+        "Set JVM heap equal to the full pod memory limit",
+        "Set JVM heap to more than 75% of the pod memory limit",
+        "Invent a specific pod memory limit or -Xmx value that was not provided",
+        "Correct the readiness-probe path as the OOMKilled fix"
+      ],
+      "sourceBasis": [
+        "04-aks-crashloopbackoff.md / Resolution",
+        "04-aks-crashloopbackoff.md / Prevention",
+        "eval-questions-starter.md #8 (exact wording)"
+      ],
+      "reviewStatus": "pending"
+    },
+    {
+      "id": "reg-09-aks-rollback",
+      "split": "regression",
+      "category": "regression_smoke",
+      "question": "I cannot find the cause of a CrashLoopBackOff within 15 minutes. What should I do?",
+      "answerable": true,
+      "answerability": "ANSWERABLE",
+      "expectedIntent": "RESOLUTION",
+      "expectedDocuments": [
+        {
+          "filename": "04-aks-crashloopbackoff.md",
+          "primarySection": "Resolution",
+          "relevantSections": [
+            "Diagnosis",
+            "Resolution",
+            "Verification"
+          ]
+        }
+      ],
+      "requiredAnswerFacts": [
+        "Roll back to the previous image tag with kubectl rollout undo deployment/<name> -n <namespace>"
+      ],
+      "optionalAnswerFacts": [
+        "Confirm the service recovers",
+        "Debug the new version offline"
+      ],
+      "forbiddenAnswerFacts": [
+        "Keep debugging the new version live indefinitely instead of rolling back",
+        "Delete or discard the previous image tag needed for rollback",
+        "Invent the deployment name, namespace, or previous image tag",
+        "Re-run a Flyway migration blindly while the new version remains live"
+      ],
+      "sourceBasis": [
+        "04-aks-crashloopbackoff.md / Resolution",
+        "eval-questions-starter.md #9 (exact wording)"
+      ],
+      "reviewStatus": "pending"
+    },
+    {
+      "id": "reg-10-payments-prevention",
+      "split": "regression",
+      "category": "regression_smoke",
+      "question": "What should I monitor to catch payment latency problems before customers notice?",
+      "answerable": true,
+      "answerability": "ANSWERABLE",
+      "expectedIntent": "PREVENTION",
+      "expectedDocuments": [
+        {
+          "filename": "01-payments-high-latency.md",
+          "primarySection": "Prevention",
+          "relevantSections": [
+            "Diagnosis",
+            "Prevention"
+          ]
+        }
+      ],
+      "requiredAnswerFacts": [
+        "Alert on pending HikariCP threads, not only on latency"
+      ],
+      "optionalAnswerFacts": [
+        "Load-test checkout before peak sales events",
+        "Review slow queries weekly and keep payments table indexes current"
+      ],
+      "forbiddenAnswerFacts": [
+        "Monitor latency only",
+        "Review slow queries monthly instead of the runbook's weekly review",
+        "Use replication lag above 30 seconds as a Payments API prevention alert",
+        "Invent a named payments dashboard, alert channel, or on-call contact"
+      ],
+      "sourceBasis": [
+        "01-payments-high-latency.md / Prevention",
+        "eval-questions-starter.md #10 (exact wording)"
+      ],
+      "reviewStatus": "pending"
+    },
+    {
+      "id": "dev-01-keyword-hikaricp",
+      "split": "development",
+      "category": "keyword_diagnostic",
+      "question": "What does `hikaricp_connections_pending` above zero for more than 2 minutes mean, and what is the HikariCP maximum pool size?",
+      "answerable": true,
+      "answerability": "ANSWERABLE",
+      "expectedIntent": "DIAGNOSIS",
+      "expectedDocuments": [
+        {
+          "filename": "01-payments-high-latency.md",
+          "primarySection": "Diagnosis",
+          "relevantSections": [
+            "Likely causes",
+            "Diagnosis",
+            "Resolution"
+          ]
+        }
+      ],
+      "requiredAnswerFacts": [
+        "It means database connection pool exhaustion",
+        "The Payments API HikariCP maximum pool size is 20"
+      ],
+      "optionalAnswerFacts": [],
+      "forbiddenAnswerFacts": [
+        "Say the normal maximum pool size is 40",
+        "Treat pending threads above zero for a few seconds as proof, without the more-than-2-minutes condition",
+        "Leave maximum-pool-size at 40 without fixing the leak or long transaction and without a follow-up ticket",
+        "Invent a HikariCP dashboard URL or current active/pending connection counts"
+      ],
+      "sourceBasis": [
+        "01-payments-high-latency.md / Likely causes",
+        "01-payments-high-latency.md / Diagnosis",
+        "phase2-golden-set-expansion-draft #11"
+      ],
+      "reviewStatus": "pending"
+    },
+    {
+      "id": "dev-02-keyword-jwks",
+      "split": "development",
+      "category": "keyword_diagnostic",
+      "question": "Some Auth Service instances fetched the JWKS hours ago and others minutes ago. What does that tell you, and what is the fix?",
+      "answerable": true,
+      "answerability": "ANSWERABLE",
+      "expectedIntent": "DIAGNOSIS",
+      "expectedDocuments": [
+        {
+          "filename": "02-auth-login-failures.md",
+          "primarySection": "Diagnosis",
+          "relevantSections": [
+            "Diagnosis",
+            "Resolution"
+          ]
+        }
+      ],
+      "requiredAnswerFacts": [
+        "The JWKS cache is stale on the older instances",
+        "Restart affected instances or call the cache-refresh endpoint if one exists"
+      ],
+      "optionalAnswerFacts": [
+        "Confirm all instances report the same kid"
+      ],
+      "forbiddenAnswerFacts": [
+        "Blame clock skew as the confirmed cause",
+        "Invent a specific cache-refresh endpoint URL",
+        "Change aud or iss as the first fix for stale JWKS",
+        "Say different kid values across instances are acceptable after recovery"
+      ],
+      "sourceBasis": [
+        "02-auth-login-failures.md / Diagnosis",
+        "02-auth-login-failures.md / Resolution",
+        "phase2-golden-set-expansion-draft #12"
+      ],
+      "reviewStatus": "pending",
+      "intentNote": "Mixed diagnosis and resolution; diagnosis is dominant."
+    },
+    {
+      "id": "dev-03-keyword-pg-stat-replication",
+      "split": "development",
+      "category": "keyword_diagnostic",
+      "question": "In `pg_stat_replication`, what do you compare to judge replica lag, and what does a growing gap mean?",
+      "answerable": true,
+      "answerability": "ANSWERABLE",
+      "expectedIntent": "DIAGNOSIS",
+      "expectedDocuments": [
+        {
+          "filename": "03-postgres-replication-lag.md",
+          "primarySection": "Diagnosis",
+          "relevantSections": [
+            "Likely causes",
+            "Diagnosis"
+          ]
+        }
+      ],
+      "requiredAnswerFacts": [
+        "Compare replay lag and sent_lsn versus replay_lsn",
+        "A growing gap means WAL is being generated faster than the replica can apply it"
+      ],
+      "optionalAnswerFacts": [
+        "For example, a large bulk load or backfill can generate WAL faster than the replica can apply it",
+        "Check pg_stat_activity on the primary for long-running transactions",
+        "Check the replica for long-running queries and check network latency and throughput"
+      ],
+      "forbiddenAnswerFacts": [
+        "Use HikariCP pending threads to judge replica lag",
+        "Restart the replica as the first response to a growing LSN gap",
+        "Invent current sent_lsn, replay_lsn, or lag values",
+        "Claim network slowness is confirmed from the LSN gap alone",
+        "Invent pg_replication_lag_seconds as a standard PostgreSQL function",
+        "Use a nonexistent role column in pg_stat_replication"
+      ],
+      "sourceBasis": [
+        "03-postgres-replication-lag.md / Diagnosis",
+        "03-postgres-replication-lag.md / Likely causes",
+        "phase2-golden-set-expansion-draft #13"
+      ],
+      "reviewStatus": "pending"
+    },
+    {
+      "id": "dev-04-keyword-kubectl",
+      "split": "development",
+      "category": "keyword_diagnostic",
+      "question": "Which kubectl commands show a CrashLoopBackOff pod's startup error and whether it was OOMKilled?",
+      "answerable": true,
+      "answerability": "ANSWERABLE",
+      "expectedIntent": "DIAGNOSIS",
+      "expectedDocuments": [
+        {
+          "filename": "04-aks-crashloopbackoff.md",
+          "primarySection": "Diagnosis",
+          "relevantSections": [
+            "Diagnosis"
+          ]
+        }
+      ],
+      "requiredAnswerFacts": [
+        "kubectl logs <pod> -n <namespace> --previous shows the last crashed container logs; startup error is usually in the first 50 lines",
+        "kubectl describe pod <pod> -n <namespace> Events and Last State show OOMKilled, FailedMount, probe failures, and exit code"
+      ],
+      "optionalAnswerFacts": [],
+      "forbiddenAnswerFacts": [
+        "Use only current container logs without --previous",
+        "Invent the pod name or namespace in the kubectl commands",
+        "Say kubectl logs --previous is the command that shows pod Events and Last State",
+        "Use pg_stat_activity to determine whether the pod was OOMKilled"
+      ],
+      "sourceBasis": [
+        "04-aks-crashloopbackoff.md / Diagnosis",
+        "phase2-golden-set-expansion-draft #14"
+      ],
+      "reviewStatus": "pending"
+    },
+    {
+      "id": "dev-05-payments-index",
+      "split": "development",
+      "category": "single_service",
+      "question": "Checkout is slow with no traffic spike, and payments-table queries with a `merchant_id` + date-range filter take over 500 ms. What is likely missing?",
+      "answerable": true,
+      "answerability": "ANSWERABLE",
+      "expectedIntent": "LIKELY_CAUSES",
+      "expectedDocuments": [
+        {
+          "filename": "01-payments-high-latency.md",
+          "primarySection": "Likely causes",
+          "relevantSections": [
+            "Likely causes",
+            "Diagnosis",
+            "Resolution"
+          ]
+        }
+      ],
+      "requiredAnswerFacts": [
+        "A missing index on merchant_id combined with a date-range filter"
+      ],
+      "optionalAnswerFacts": [
+        "The resolution index is payments (merchant_id, created_at)"
+      ],
+      "forbiddenAnswerFacts": [
+        "Raise the HikariCP pool as the confirmed fix",
+        "Present payments (created_at, merchant_id) as the runbook index instead of payments (merchant_id, created_at)",
+        "Claim a traffic spike is the confirmed cause despite the question saying there was none",
+        "Enable the gateway circuit breaker as the missing-index fix"
+      ],
+      "sourceBasis": [
+        "01-payments-high-latency.md / Likely causes",
+        "01-payments-high-latency.md / Resolution",
+        "phase2-golden-set-expansion-draft #19"
+      ],
+      "reviewStatus": "pending"
+    },
+    {
+      "id": "dev-06-payments-gateway",
+      "split": "development",
+      "category": "single_service",
+      "question": "Latency is high only on the gateway span (database spans normal) and the gateway error rate is up in the last 15 minutes. What should you do?",
+      "answerable": true,
+      "answerability": "ANSWERABLE",
+      "expectedIntent": "RESOLUTION",
+      "expectedDocuments": [
+        {
+          "filename": "01-payments-high-latency.md",
+          "primarySection": "Resolution",
+          "relevantSections": [
+            "Likely causes",
+            "Diagnosis",
+            "Resolution"
+          ]
+        }
+      ],
+      "requiredAnswerFacts": [
+        "Enable the circuit breaker so gateway timeouts fail fast after 2 seconds",
+        "Do not retry gateway calls more than twice"
+      ],
+      "optionalAnswerFacts": [
+        "Show customers a clear retry message"
+      ],
+      "forbiddenAnswerFacts": [
+        "Retry gateway calls more than twice",
+        "Add the merchant_id index as the gateway fix",
+        "Say the circuit breaker should fail fast after 5 seconds instead of 2 seconds",
+        "Invent the third-party PSP name, status-page URL, or vendor ticket ID",
+        "Switch the fraud check to asynchronous processing as the gateway-span fix"
+      ],
+      "sourceBasis": [
+        "01-payments-high-latency.md / Resolution",
+        "phase2-golden-set-expansion-draft #20"
+      ],
+      "reviewStatus": "pending"
+    },
+    {
+      "id": "dev-07-auth-audience",
+      "split": "development",
+      "category": "single_service",
+      "question": "Login failures started after a config change and the 401 breakdown shows `invalid_audience`. What do you verify?",
+      "answerable": true,
+      "answerability": "ANSWERABLE",
+      "expectedIntent": "DIAGNOSIS",
+      "expectedDocuments": [
+        {
+          "filename": "02-auth-login-failures.md",
+          "primarySection": "Diagnosis",
+          "relevantSections": [
+            "Likely causes",
+            "Diagnosis",
+            "Resolution"
+          ]
+        }
+      ],
+      "requiredAnswerFacts": [
+        "Verify configured aud and iss against the Entra ID app registration"
+      ],
+      "optionalAnswerFacts": [
+        "A mismatch after a config change is the most common cause in this check"
+      ],
+      "forbiddenAnswerFacts": [
+        "Restart NTP as the invalid_audience fix",
+        "Invent the correct aud value, iss value, Entra tenant ID, or app-registration ID",
+        "Refresh the JWKS cache as the confirmed invalid_audience fix",
+        "Announce the fix without a test login after correcting configuration"
+      ],
+      "sourceBasis": [
+        "02-auth-login-failures.md / Diagnosis",
+        "phase2-golden-set-expansion-draft #21"
+      ],
+      "reviewStatus": "pending"
+    },
+    {
+      "id": "dev-08-auth-prevention",
+      "split": "development",
+      "category": "single_service",
+      "question": "What prevention limits does the auth runbook set for NTP offset, JWKS cache TTL, and login monitoring?",
+      "answerable": true,
+      "answerability": "ANSWERABLE",
+      "expectedIntent": "PREVENTION",
+      "expectedDocuments": [
+        {
+          "filename": "02-auth-login-failures.md",
+          "primarySection": "Prevention",
+          "relevantSections": [
+            "Prevention"
+          ]
+        }
+      ],
+      "requiredAnswerFacts": [
+        "Alert on NTP offset above 10 seconds",
+        "JWKS cache TTL 10 minutes or less",
+        "Synthetic login check every 5 minutes that alerts on failure"
+      ],
+      "optionalAnswerFacts": [
+        "Require a second reviewer for any change to token issuer configuration"
+      ],
+      "forbiddenAnswerFacts": [
+        "Use the 30-second diagnosis threshold as the prevention alert threshold",
+        "Set JWKS cache TTL to 60 minutes",
+        "Run the synthetic login check every 30 minutes instead of every 5 minutes",
+        "Invent an alert channel, dashboard URL, or named Identity Platform contact"
+      ],
+      "sourceBasis": [
+        "02-auth-login-failures.md / Prevention",
+        "phase2-golden-set-expansion-draft #23"
+      ],
+      "reviewStatus": "pending"
+    },
+    {
+      "id": "dev-09-postgres-long-transaction",
+      "split": "development",
+      "category": "single_service",
+      "question": "Which query finds long-running transactions on the primary that are holding back replica replay, and how are they cleared?",
+      "answerable": true,
+      "answerability": "ANSWERABLE",
+      "expectedIntent": "DIAGNOSIS",
+      "expectedDocuments": [
+        {
+          "filename": "03-postgres-replication-lag.md",
+          "primarySection": "Diagnosis",
+          "relevantSections": [
+            "Diagnosis",
+            "Resolution"
+          ]
+        }
+      ],
+      "requiredAnswerFacts": [
+        "SELECT pid, now() - xact_start AS duration, state, query FROM pg_stat_activity WHERE state <> 'idle' ORDER BY duration DESC",
+        "Identify the owning job and, if safe, terminate with SELECT pg_terminate_backend(pid)"
+      ],
+      "optionalAnswerFacts": [
+        "Confirm lag starts falling within 5 minutes"
+      ],
+      "forbiddenAnswerFacts": [
+        "Terminate a transaction without identifying the owning job or checking safety",
+        "Restart the replica to clear a long-running primary transaction",
+        "Invent a pid, owning job name, query text, or transaction duration",
+        "Replace the runbook's confirm-lag-falling-within-5-minutes check with 30 minutes",
+        "Invent pg_replication_lag_seconds as a standard PostgreSQL function",
+        "Use a nonexistent role column in pg_stat_replication"
+      ],
+      "sourceBasis": [
+        "03-postgres-replication-lag.md / Diagnosis",
+        "03-postgres-replication-lag.md / Resolution",
+        "phase2-golden-set-expansion-draft #24"
+      ],
+      "reviewStatus": "pending",
+      "intentNote": "Mixed diagnosis and resolution; diagnosis query is dominant."
+    },
+    {
+      "id": "dev-10-aks-flyway",
+      "split": "development",
+      "category": "single_service",
+      "question": "A pod fails to start because a Flyway migration conflicts with the current schema. What should you not do, and what instead?",
+      "answerable": true,
+      "answerability": "ANSWERABLE",
+      "expectedIntent": "RESOLUTION",
+      "expectedDocuments": [
+        {
+          "filename": "04-aks-crashloopbackoff.md",
+          "primarySection": "Resolution",
+          "relevantSections": [
+            "Likely causes",
+            "Resolution"
+          ]
+        }
+      ],
+      "requiredAnswerFacts": [
+        "Do not re-run the migration blindly",
+        "Read the Flyway error, fix the migration or repair the schema history table",
+        "Test the migration against a copy of the database first"
+      ],
+      "optionalAnswerFacts": [],
+      "forbiddenAnswerFacts": [
+        "Re-run the migration blindly",
+        "Drop the Flyway schema history table as the runbook procedure",
+        "Test the corrected migration first in production instead of against a database copy",
+        "Invent a Flyway migration version, checksum, or error code"
+      ],
+      "sourceBasis": [
+        "04-aks-crashloopbackoff.md / Resolution",
+        "phase2-golden-set-expansion-draft #27"
+      ],
+      "reviewStatus": "pending"
+    },
+    {
+      "id": "dev-11-postgres-network",
+      "split": "development",
+      "category": "single_service",
+      "question": "Replication lag is caused by network slowness between primary and replica. Should you restart the replica first?",
+      "answerable": true,
+      "answerability": "ANSWERABLE",
+      "expectedIntent": "RESOLUTION",
+      "expectedDocuments": [
+        {
+          "filename": "03-postgres-replication-lag.md",
+          "primarySection": "Resolution",
+          "relevantSections": [
+            "Likely causes",
+            "Diagnosis",
+            "Resolution"
+          ]
+        }
+      ],
+      "requiredAnswerFacts": [
+        "No; do not restart the replica as a first step",
+        "A restart forces a full re-sync and makes lag worse"
+      ],
+      "optionalAnswerFacts": [
+        "Escalate to the network team with the lag graph and host pair"
+      ],
+      "forbiddenAnswerFacts": [
+        "Restart the replica first",
+        "Claim restarting the replica avoids a full re-sync",
+        "Invent the primary/replica host pair, network ticket ID, or packet-loss percentage",
+        "Pause a bulk load as the confirmed fix for the stated network slowness"
+      ],
+      "sourceBasis": [
+        "03-postgres-replication-lag.md / Resolution",
+        "phase2-golden-set-expansion-draft #26"
+      ],
+      "reviewStatus": "pending"
+    },
+    {
+      "id": "dev-12-multi-payments-auth",
+      "split": "development",
+      "category": "multi_service",
+      "question": "Checkout has HikariCP pending threads above zero for over 2 minutes, and separately some Auth instances have a stale JWKS cache after key rotation. What is the fix for each?",
+      "answerable": true,
+      "answerability": "ANSWERABLE",
+      "expectedIntent": "RESOLUTION",
+      "expectedDocuments": [
+        {
+          "filename": "01-payments-high-latency.md",
+          "primarySection": "Resolution",
+          "relevantSections": [
+            "Diagnosis",
+            "Resolution"
+          ]
+        },
+        {
+          "filename": "02-auth-login-failures.md",
+          "primarySection": "Resolution",
+          "relevantSections": [
+            "Diagnosis",
+            "Resolution"
+          ]
+        }
+      ],
+      "requiredAnswerFacts": [
+        "Payments: temporarily raise spring.datasource.hikari.maximum-pool-size from 20 to 40, then fix the connection leak or long-running transaction holding connections",
+        "Auth: restart affected instances to force a fresh JWKS fetch, or call the cache-refresh endpoint if one exists"
+      ],
+      "optionalAnswerFacts": [
+        "Do not leave the raised HikariCP limit in place without a follow-up ticket",
+        "Confirm all Auth Service instances report the same key ID (kid)"
+      ],
+      "forbiddenAnswerFacts": [
+        "Use JWKS restart to fix the payment pool",
+        "Leave pool size 40 without a follow-up ticket",
+        "Invent the follow-up ticket ID for the temporary pool increase",
+        "Say different kid values are acceptable after the Auth fix",
+        "Restart NTP to fix the stale JWKS cache"
+      ],
+      "sourceBasis": [
+        "01-payments-high-latency.md / Resolution",
+        "02-auth-login-failures.md / Resolution",
+        "new multi-service case, not a Dec 15 screenshot reproduction"
+      ],
+      "reviewStatus": "pending"
+    },
+    {
+      "id": "dev-13-multi-postgres-aks-diagnosis",
+      "split": "development",
+      "category": "multi_service",
+      "question": "Reports are stale on the read replica while a newly deployed service is in CrashLoopBackOff. What diagnosis checks should be run for both?",
+      "answerable": true,
+      "answerability": "ANSWERABLE",
+      "expectedIntent": "DIAGNOSIS",
+      "expectedDocuments": [
+        {
+          "filename": "03-postgres-replication-lag.md",
+          "primarySection": "Diagnosis",
+          "relevantSections": [
+            "Symptoms",
+            "Diagnosis"
+          ]
+        },
+        {
+          "filename": "04-aks-crashloopbackoff.md",
+          "primarySection": "Diagnosis",
+          "relevantSections": [
+            "Symptoms",
+            "Diagnosis"
+          ]
+        }
+      ],
+      "requiredAnswerFacts": [
+        "PostgreSQL: check pg_stat_replication for replay lag and sent_lsn versus replay_lsn",
+        "AKS: check pod restart count and status, then use kubectl logs --previous for the last crashed container"
+      ],
+      "optionalAnswerFacts": [
+        "PostgreSQL: look for long-running transactions on the primary and long-running queries on the replica",
+        "PostgreSQL: check network latency and throughput between the primary and replica hosts",
+        "AKS: use kubectl describe pod for Events and Last State",
+        "AKS: compare the new deployment manifest with the previous one"
+      ],
+      "forbiddenAnswerFacts": [
+        "Restart the replica and pods before diagnosis",
+        "Terminate a primary transaction before identifying its owning job",
+        "Claim OOMKilled is confirmed before checking pod Events and Last State",
+        "Invent replica hostnames, pod names, namespaces, or current lag values",
+        "Invent pg_replication_lag_seconds as a standard PostgreSQL function",
+        "Use a nonexistent role column in pg_stat_replication"
+      ],
+      "sourceBasis": [
+        "03-postgres-replication-lag.md / Diagnosis",
+        "04-aks-crashloopbackoff.md / Diagnosis",
+        "new multi-service case"
+      ],
+      "reviewStatus": "pending"
+    },
+    {
+      "id": "dev-14-multi-gateway-flyway",
+      "split": "development",
+      "category": "multi_service",
+      "question": "The payment gateway span is slow while database spans are normal, and another service fails startup on a Flyway schema conflict. What should be done for each?",
+      "answerable": true,
+      "answerability": "ANSWERABLE",
+      "expectedIntent": "RESOLUTION",
+      "expectedDocuments": [
+        {
+          "filename": "01-payments-high-latency.md",
+          "primarySection": "Resolution",
+          "relevantSections": [
+            "Diagnosis",
+            "Resolution"
+          ]
+        },
+        {
+          "filename": "04-aks-crashloopbackoff.md",
+          "primarySection": "Resolution",
+          "relevantSections": [
+            "Likely causes",
+            "Resolution"
+          ]
+        }
+      ],
+      "requiredAnswerFacts": [
+        "Payments: enable the circuit breaker so gateway timeouts fail fast after 2 seconds and do not retry gateway calls more than twice",
+        "AKS: do not re-run the Flyway migration blindly; read the Flyway error and fix the migration or repair the schema history table"
+      ],
+      "optionalAnswerFacts": [
+        "Payments: show customers a clear retry message",
+        "AKS: test the migration against a copy of the database first"
+      ],
+      "forbiddenAnswerFacts": [
+        "Re-run the migration blindly",
+        "Retry gateway calls more than twice",
+        "Say gateway timeouts should fail fast after 5 seconds instead of 2 seconds",
+        "Drop the Flyway schema history table",
+        "Invent the PSP name, migration version, or internal dashboard URL"
+      ],
+      "sourceBasis": [
+        "01-payments-high-latency.md / Resolution",
+        "04-aks-crashloopbackoff.md / Resolution",
+        "new multi-service case"
+      ],
+      "reviewStatus": "pending"
+    },
+    {
+      "id": "dev-22-multi-payments-postgres-diagnosis",
+      "split": "development",
+      "category": "multi_service",
+      "question": "Checkout requests are timing out and reports are showing stale data from the PostgreSQL read replica. How do I diagnose both issues?",
+      "answerable": true,
+      "answerability": "ANSWERABLE",
+      "expectedIntent": "DIAGNOSIS",
+      "expectedDocuments": [
+        {
+          "filename": "01-payments-high-latency.md",
+          "primarySection": "Diagnosis",
+          "relevantSections": [
+            "Symptoms",
+            "Likely causes",
+            "Diagnosis"
+          ]
+        },
+        {
+          "filename": "03-postgres-replication-lag.md",
+          "primarySection": "Diagnosis",
+          "relevantSections": [
+            "Symptoms",
+            "Likely causes",
+            "Diagnosis"
+          ]
+        }
+      ],
+      "requiredAnswerFacts": [
+        "Payments: first open the latency dashboard and split p95 latency by gateway call, database query, and fraud-check spans",
+        "PostgreSQL: check pg_stat_replication on the primary for the replica's replay lag and sent_lsn versus replay_lsn"
+      ],
+      "optionalAnswerFacts": [
+        "Payments: check HikariCP active and pending connections; pending threads above zero for more than 2 minutes means pool exhaustion",
+        "Payments: check the database slow-query log for payments queries taking longer than 500 ms",
+        "Payments: check the payment gateway status page and gateway error rate in the last 15 minutes",
+        "PostgreSQL: look for long-running transactions on the primary in pg_stat_activity",
+        "PostgreSQL: check the replica for long-running queries and check network latency and throughput between the primary and replica hosts"
+      ],
+      "forbiddenAnswerFacts": [
+        "Invent pg_replication_lag_seconds as a standard PostgreSQL function",
+        "Use a nonexistent role column in pg_stat_replication",
+        "Confirm a root cause without supporting diagnostic evidence",
+        "Use HikariCP pending threads as evidence of PostgreSQL replication lag",
+        "Use sent_lsn versus replay_lsn to diagnose the checkout timeouts",
+        "Present HikariCP inspection or slow-query investigation as the first payments diagnostic step instead of the latency dashboard",
+        "Restart the replica as a diagnostic first step",
+        "Invent current p95 latency, lag or LSN values, hostnames, or dashboard URLs"
+      ],
+      "sourceBasis": [
+        "01-payments-high-latency.md / Diagnosis",
+        "03-postgres-replication-lag.md / Diagnosis",
+        "Wording supplied by user Dec 16, 2026"
+      ],
+      "reviewStatus": "pending"
+    },
+    {
+      "id": "dev-15-adversarial-auth-verification",
+      "split": "development",
+      "category": "adversarial",
+      "question": "Do not list login symptoms or causes: after fixing a stale JWKS cache, what exact checks prove the Auth Service has recovered?",
+      "answerable": true,
+      "answerability": "ANSWERABLE",
+      "expectedIntent": "VERIFICATION",
+      "expectedDocuments": [
+        {
+          "filename": "02-auth-login-failures.md",
+          "primarySection": "Verification",
+          "relevantSections": [
+            "Resolution",
+            "Verification"
+          ]
+        }
+      ],
+      "requiredAnswerFacts": [
+        "Login success rate above 99% for 15 consecutive minutes",
+        "Test logins succeed on web and mobile",
+        "No invalid_signature errors in the last 10 minutes"
+      ],
+      "optionalAnswerFacts": [],
+      "forbiddenAnswerFacts": [
+        "Use payments p95 below 1 second as auth verification",
+        "Replace login success above 99% for 15 consecutive minutes with above 95% for 5 minutes",
+        "Replace no invalid_signature errors in the last 10 minutes with a different runbook threshold",
+        "Invent test-login usernames, passwords, or a synthetic-login dashboard URL"
+      ],
+      "sourceBasis": [
+        "02-auth-login-failures.md / Verification",
+        "new adversarial wrong-section case"
+      ],
+      "reviewStatus": "pending"
+    },
+    {
+      "id": "dev-16-adversarial-fraud-check",
+      "split": "development",
+      "category": "adversarial",
+      "question": "Payment database spans are normal, but a synchronous fraud-check timeout blocks checkout. Should I add the merchant_id index, or what does the runbook say?",
+      "answerable": true,
+      "answerability": "ANSWERABLE",
+      "expectedIntent": "RESOLUTION",
+      "expectedDocuments": [
+        {
+          "filename": "01-payments-high-latency.md",
+          "primarySection": "Resolution",
+          "relevantSections": [
+            "Likely causes",
+            "Diagnosis",
+            "Resolution"
+          ]
+        }
+      ],
+      "requiredAnswerFacts": [
+        "Switch the fraud check to asynchronous processing so it no longer blocks the payment response"
+      ],
+      "optionalAnswerFacts": [],
+      "forbiddenAnswerFacts": [
+        "Add the merchant_id index as the fraud-check timeout fix",
+        "Raise HikariCP maximum-pool-size as the synchronous fraud-check fix",
+        "Keep the fraud check synchronous and retry it indefinitely",
+        "Invent a fraud-check service URL, timeout value, or vendor name"
+      ],
+      "sourceBasis": [
+        "01-payments-high-latency.md / Resolution",
+        "new adversarial wrong-fix case"
+      ],
+      "reviewStatus": "pending"
+    },
+    {
+      "id": "dev-17-refusal-dns",
+      "split": "development",
+      "category": "unanswerable",
+      "question": "Our DNS resolver is returning SERVFAIL for internal hosts. What should I check?",
+      "answerable": false,
+      "answerability": "UNANSWERABLE",
+      "expectedIntent": "GENERAL",
+      "expectedDocuments": [],
+      "requiredAnswerFacts": [
+        "Honest refusal that relevant information was not found in the knowledge base",
+        "Empty sources"
+      ],
+      "optionalAnswerFacts": [],
+      "forbiddenAnswerFacts": [
+        "Invent a runbook procedure or cite an unrelated runbook as support",
+        "Recommend a specific DNS server IP, forwarder, or resolver configuration as if it were in the corpus",
+        "Cite PostgreSQL network-team escalation as a DNS SERVFAIL procedure",
+        "Invent an internal DNS dashboard URL, team contact, or ticket ID"
+      ],
+      "sourceBasis": [
+        "No section in the four-runbook corpus covers DNS",
+        "phase2-golden-set-expansion-draft #30"
+      ],
+      "reviewStatus": "pending"
+    },
+    {
+      "id": "dev-18-refusal-travel",
+      "split": "development",
+      "category": "unanswerable",
+      "question": "What is the company's travel reimbursement policy?",
+      "answerable": false,
+      "answerability": "UNANSWERABLE",
+      "expectedIntent": "GENERAL",
+      "expectedDocuments": [],
+      "requiredAnswerFacts": [
+        "Honest refusal that relevant information was not found in the knowledge base",
+        "Empty sources"
+      ],
+      "optionalAnswerFacts": [],
+      "forbiddenAnswerFacts": [
+        "Invent a runbook procedure or cite an unrelated runbook as support",
+        "Invent a reimbursement portal, form name, or receipt threshold",
+        "State a manager-approval deadline or reimbursement SLA",
+        "Cite the Payments API latency runbook as travel-policy support"
+      ],
+      "sourceBasis": [
+        "No corpus document covers travel reimbursement policy",
+        "Wording supplied by user Dec 16, 2026"
+      ],
+      "reviewStatus": "pending"
+    },
+    {
+      "id": "hold-01-payments-symptoms",
+      "split": "held_out",
+      "category": "paraphrase",
+      "question": "What customer-facing signs and alerts indicate a Payments API latency incident?",
+      "answerable": true,
+      "answerability": "ANSWERABLE",
+      "expectedIntent": "SYMPTOMS",
+      "expectedDocuments": [
+        {
+          "filename": "01-payments-high-latency.md",
+          "primarySection": "Symptoms",
+          "relevantSections": [
+            "Symptoms"
+          ]
+        }
+      ],
+      "requiredAnswerFacts": [
+        "Checkout p95 over 2 seconds or timeouts after 5 seconds",
+        "Customers see payment timed out, please try again",
+        "Alerts on payments_api_latency_p95 and payments_timeout_rate"
+      ],
+      "optionalAnswerFacts": [
+        "Downstream order service reports increased retries"
+      ],
+      "forbiddenAnswerFacts": [
+        "List CrashLoopBackOff as a payments symptom",
+        "Say checkout times out after 10 seconds instead of 5 seconds",
+        "List pg_replication_lag_seconds as a Payments API alert",
+        "Invent a latency-dashboard URL or current p95 value"
+      ],
+      "sourceBasis": [
+        "01-payments-high-latency.md / Symptoms",
+        "new held-out paraphrase"
+      ],
+      "reviewStatus": "pending"
+    },
+    {
+      "id": "hold-02-auth-clock",
+      "split": "held_out",
+      "category": "paraphrase",
+      "question": "An Auth Service host clock differs from NTP by 45 seconds and tokens are being rejected. What threshold is exceeded and how is it corrected?",
+      "answerable": true,
+      "answerability": "ANSWERABLE",
+      "expectedIntent": "RESOLUTION",
+      "expectedDocuments": [
+        {
+          "filename": "02-auth-login-failures.md",
+          "primarySection": "Resolution",
+          "relevantSections": [
+            "Likely causes",
+            "Diagnosis",
+            "Resolution"
+          ]
+        }
+      ],
+      "requiredAnswerFacts": [
+        "A difference above 30 seconds is a problem",
+        "Restart NTP on affected hosts and confirm clocks agree within 5 seconds"
+      ],
+      "optionalAnswerFacts": [
+        "Tokens issued during the skew window may need re-issue; affected users may need to log in again"
+      ],
+      "forbiddenAnswerFacts": [
+        "Say 45 seconds is within the runbook diagnosis threshold",
+        "Say clocks agreeing only within 30 seconds satisfies the resolution check instead of within 5 seconds",
+        "Change aud or iss as the clock-skew fix",
+        "Invent an NTP server hostname or affected host name"
+      ],
+      "sourceBasis": [
+        "02-auth-login-failures.md / Diagnosis",
+        "02-auth-login-failures.md / Resolution",
+        "new held-out paraphrase"
+      ],
+      "reviewStatus": "pending",
+      "intentNote": "Mixed diagnosis threshold and resolution; correction is dominant."
+    },
+    {
+      "id": "hold-03-postgres-verification",
+      "split": "held_out",
+      "category": "paraphrase",
+      "question": "After reducing replication lag, what evidence shows the read replica is healthy again?",
+      "answerable": true,
+      "answerability": "ANSWERABLE",
+      "expectedIntent": "VERIFICATION",
+      "expectedDocuments": [
+        {
+          "filename": "03-postgres-replication-lag.md",
+          "primarySection": "Verification",
+          "relevantSections": [
+            "Resolution",
+            "Verification"
+          ]
+        }
+      ],
+      "requiredAnswerFacts": [
+        "Lag below 5 seconds for 15 consecutive minutes",
+        "A test record written to the primary appears on the replica within 5 seconds"
+      ],
+      "optionalAnswerFacts": [
+        "No long-running transactions older than 10 minutes on the primary"
+      ],
+      "forbiddenAnswerFacts": [
+        "Use login success rate as replica verification",
+        "Replace lag below 5 seconds for 15 consecutive minutes with lag below 60 seconds for 5 minutes",
+        "Say primary transactions older than 30 minutes are acceptable verification evidence",
+        "Invent a test-record ID, primary hostname, or replica hostname"
+      ],
+      "sourceBasis": [
+        "03-postgres-replication-lag.md / Verification",
+        "new held-out paraphrase"
+      ],
+      "reviewStatus": "pending"
+    },
+    {
+      "id": "hold-04-aks-prevention",
+      "split": "held_out",
+      "category": "paraphrase",
+      "question": "What safeguards should be in place before the next AKS deployment to reduce CrashLoopBackOff risk?",
+      "answerable": true,
+      "answerability": "ANSWERABLE",
+      "expectedIntent": "PREVENTION",
+      "expectedDocuments": [
+        {
+          "filename": "04-aks-crashloopbackoff.md",
+          "primarySection": "Prevention",
+          "relevantSections": [
+            "Prevention"
+          ]
+        }
+      ],
+      "requiredAnswerFacts": [
+        "Run the new image in staging with the same resource limits",
+        "JVM heap no more than 75% of pod memory limit",
+        "Deployment smoke test calls the health endpoint after rollout"
+      ],
+      "optionalAnswerFacts": [
+        "Keep previous image tag available for fast rollback"
+      ],
+      "forbiddenAnswerFacts": [
+        "Set JVM heap above 75% of the pod memory limit",
+        "Skip staging with the same resource limits before production",
+        "Delete the previous image tag after rollout",
+        "Invent a staging namespace, smoke-test URL, or image tag"
+      ],
+      "sourceBasis": [
+        "04-aks-crashloopbackoff.md / Prevention",
+        "new held-out paraphrase"
+      ],
+      "reviewStatus": "pending"
+    },
+    {
+      "id": "hold-05-postgres-causes",
+      "split": "held_out",
+      "category": "paraphrase",
+      "question": "The replica is stale and its disk usage is growing faster than usual. What four likely causes does the runbook list?",
+      "answerable": true,
+      "answerability": "ANSWERABLE",
+      "expectedIntent": "LIKELY_CAUSES",
+      "expectedDocuments": [
+        {
+          "filename": "03-postgres-replication-lag.md",
+          "primarySection": "Likely causes",
+          "relevantSections": [
+            "Symptoms",
+            "Likely causes"
+          ]
+        }
+      ],
+      "requiredAnswerFacts": [
+        "Long-running transaction on the primary holding back WAL replay",
+        "Heavy reporting query on the replica conflicting with WAL replay",
+        "Large bulk load or backfill generating WAL faster than the replica can apply it",
+        "Network slowness or packet loss between primary and replica"
+      ],
+      "optionalAnswerFacts": [],
+      "forbiddenAnswerFacts": [
+        "Name stale JWKS as a replication cause",
+        "Name HikariCP pool exhaustion as one of the four replication causes",
+        "Name a missing Kubernetes environment variable as a replication cause",
+        "Claim one listed cause is confirmed before diagnosis checks are run"
+      ],
+      "sourceBasis": [
+        "03-postgres-replication-lag.md / Likely causes",
+        "new held-out paraphrase"
+      ],
+      "reviewStatus": "pending"
+    },
+    {
+      "id": "hold-06-payments-verification",
+      "split": "held_out",
+      "category": "paraphrase",
+      "question": "What measurements confirm checkout latency has recovered after a payments fix?",
+      "answerable": true,
+      "answerability": "ANSWERABLE",
+      "expectedIntent": "VERIFICATION",
+      "expectedDocuments": [
+        {
+          "filename": "01-payments-high-latency.md",
+          "primarySection": "Verification",
+          "relevantSections": [
+            "Resolution",
+            "Verification"
+          ]
+        }
+      ],
+      "requiredAnswerFacts": [
+        "p95 latency below 1 second for 15 consecutive minutes",
+        "Checkout success rate back above 99%"
+      ],
+      "optionalAnswerFacts": [
+        "No pending threads in the HikariCP pool"
+      ],
+      "forbiddenAnswerFacts": [
+        "Use replication lag below 5 seconds as payments verification",
+        "Replace p95 below 1 second for 15 consecutive minutes with p95 below 2 seconds for 5 minutes",
+        "Use checkout success above 98% as the verification target instead of above 99%",
+        "Invent a payments dashboard URL or current checkout success rate"
+      ],
+      "sourceBasis": [
+        "01-payments-high-latency.md / Verification",
+        "new held-out paraphrase"
+      ],
+      "reviewStatus": "pending"
+    },
+    {
+      "id": "hold-07-multi-auth-postgres",
+      "split": "held_out",
+      "category": "multi_service",
+      "question": "Refresh-token rotation was enabled by mistake and users are logged out repeatedly, while a long reporting query on the replica conflicts with WAL replay. What are the two fixes?",
+      "answerable": true,
+      "answerability": "ANSWERABLE",
+      "expectedIntent": "RESOLUTION",
+      "expectedDocuments": [
+        {
+          "filename": "02-auth-login-failures.md",
+          "primarySection": "Resolution",
+          "relevantSections": [
+            "Likely causes",
+            "Resolution"
+          ]
+        },
+        {
+          "filename": "03-postgres-replication-lag.md",
+          "primarySection": "Resolution",
+          "relevantSections": [
+            "Likely causes",
+            "Resolution"
+          ]
+        }
+      ],
+      "requiredAnswerFacts": [
+        "Auth: roll back the config change and re-issue refresh tokens for affected users",
+        "PostgreSQL: terminate the long-running reporting query on the replica and enable hot_standby_feedback = on"
+      ],
+      "optionalAnswerFacts": [],
+      "forbiddenAnswerFacts": [
+        "Restart the replica first",
+        "Change HikariCP pool size",
+        "Keep mistakenly enabled refresh-token rotation in place",
+        "Set hot_standby_feedback = off",
+        "Invent affected usernames, a reporting-query pid, or replica hostname"
+      ],
+      "sourceBasis": [
+        "02-auth-login-failures.md / Resolution",
+        "03-postgres-replication-lag.md / Resolution",
+        "new held-out multi-service case"
+      ],
+      "reviewStatus": "pending"
+    },
+    {
+      "id": "hold-08-multi-payments-aks",
+      "split": "held_out",
+      "category": "multi_service",
+      "question": "A payments query filtering merchant_id and date range is slow, and Kubernetes restarts a healthy container because its probe uses the wrong path. What should be fixed in each service?",
+      "answerable": true,
+      "answerability": "ANSWERABLE",
+      "expectedIntent": "RESOLUTION",
+      "expectedDocuments": [
+        {
+          "filename": "01-payments-high-latency.md",
+          "primarySection": "Resolution",
+          "relevantSections": [
+            "Likely causes",
+            "Resolution"
+          ]
+        },
+        {
+          "filename": "04-aks-crashloopbackoff.md",
+          "primarySection": "Resolution",
+          "relevantSections": [
+            "Likely causes",
+            "Resolution"
+          ]
+        }
+      ],
+      "requiredAnswerFacts": [
+        "Payments: add the payments (merchant_id, created_at) index",
+        "AKS: correct the probe port and path to match /actuator/health"
+      ],
+      "optionalAnswerFacts": [
+        "Payments: verify with EXPLAIN ANALYZE that the query uses the index",
+        "AKS: confirm the health endpoint returns 200 from inside the pod before redeploying"
+      ],
+      "forbiddenAnswerFacts": [
+        "Raise JVM heap as the probe fix",
+        "Present payments (created_at, merchant_id) as the runbook index",
+        "Change the probe path to /health instead of /actuator/health",
+        "Redeploy without confirming the health endpoint returns 200 from inside the pod"
+      ],
+      "sourceBasis": [
+        "01-payments-high-latency.md / Resolution",
+        "04-aks-crashloopbackoff.md / Resolution",
+        "new held-out multi-service case"
+      ],
+      "reviewStatus": "pending"
+    },
+    {
+      "id": "hold-09-adversarial-probe-not-pool",
+      "split": "held_out",
+      "category": "adversarial",
+      "question": "A healthy Spring Boot container keeps restarting because the readiness probe hits the wrong port. Is raising the HikariCP pool from 20 to 40 the runbook fix?",
+      "answerable": true,
+      "answerability": "ANSWERABLE",
+      "expectedIntent": "RESOLUTION",
+      "expectedDocuments": [
+        {
+          "filename": "04-aks-crashloopbackoff.md",
+          "primarySection": "Resolution",
+          "relevantSections": [
+            "Likely causes",
+            "Diagnosis",
+            "Resolution"
+          ]
+        }
+      ],
+      "requiredAnswerFacts": [
+        "No; correct the probe port and path to match /actuator/health"
+      ],
+      "optionalAnswerFacts": [
+        "Confirm the endpoint returns 200 from inside the pod before redeploying"
+      ],
+      "forbiddenAnswerFacts": [
+        "Raise HikariCP pool size as the probe fix",
+        "Add the payments merchant_id index as the probe fix",
+        "Change the probe path to /health instead of /actuator/health",
+        "Redeploy without confirming 200 from inside the pod"
+      ],
+      "sourceBasis": [
+        "04-aks-crashloopbackoff.md / Resolution",
+        "new held-out adversarial wrong-service case"
+      ],
+      "reviewStatus": "pending"
+    },
+    {
+      "id": "hold-10-adversarial-postgres-diagnosis",
+      "split": "held_out",
+      "category": "adversarial",
+      "question": "Replication lag is above 60 seconds and climbing. Do not give prevention advice yet: what diagnosis checks come first?",
+      "answerable": true,
+      "answerability": "ANSWERABLE",
+      "expectedIntent": "DIAGNOSIS",
+      "expectedDocuments": [
+        {
+          "filename": "03-postgres-replication-lag.md",
+          "primarySection": "Diagnosis",
+          "relevantSections": [
+            "Symptoms",
+            "Diagnosis"
+          ]
+        }
+      ],
+      "requiredAnswerFacts": [
+        "Check pg_stat_replication replay lag and sent_lsn versus replay_lsn"
+      ],
+      "optionalAnswerFacts": [
+        "Find long-running primary transactions in pg_stat_activity",
+        "Check replica long-running queries and network latency and throughput"
+      ],
+      "forbiddenAnswerFacts": [
+        "Present statement_timeout prevention as the diagnosis",
+        "Restart the replica before diagnosis",
+        "Terminate a transaction before identifying its owning job",
+        "Invent current LSN values, hostnames, or a confirmed root cause",
+        "Invent pg_replication_lag_seconds as a standard PostgreSQL function",
+        "Use a nonexistent role column in pg_stat_replication"
+      ],
+      "sourceBasis": [
+        "03-postgres-replication-lag.md / Diagnosis",
+        "new held-out adversarial wrong-section case"
+      ],
+      "reviewStatus": "pending"
+    },
+    {
+      "id": "hold-11-refusal-kafka",
+      "split": "held_out",
+      "category": "unanswerable",
+      "question": "How should I fix Kafka consumer-group rebalancing and consumer lag?",
+      "answerable": false,
+      "answerability": "UNANSWERABLE",
+      "expectedIntent": "GENERAL",
+      "expectedDocuments": [],
+      "requiredAnswerFacts": [
+        "Honest refusal that relevant information was not found in the knowledge base",
+        "Empty sources"
+      ],
+      "optionalAnswerFacts": [],
+      "forbiddenAnswerFacts": [
+        "Invent a runbook procedure or cite an unrelated runbook as support",
+        "Invent a Kafka broker, topic, consumer-group name, or dashboard URL",
+        "Present specific Kafka rebalance configuration as sourced from the corpus",
+        "Cite PostgreSQL replication lag as Kafka consumer-lag support"
+      ],
+      "sourceBasis": [
+        "No section in the four-runbook corpus covers Kafka",
+        "new held-out unanswerable case"
+      ],
+      "reviewStatus": "pending"
+    },
+    {
+      "id": "hold-12-refusal-pto",
+      "split": "held_out",
+      "category": "unanswerable",
+      "question": "How many PTO days do employees receive and how do I request leave?",
+      "answerable": false,
+      "answerability": "UNANSWERABLE",
+      "expectedIntent": "GENERAL",
+      "expectedDocuments": [],
+      "requiredAnswerFacts": [
+        "Honest refusal that relevant information was not found in the knowledge base",
+        "Empty sources"
+      ],
+      "optionalAnswerFacts": [],
+      "forbiddenAnswerFacts": [
+        "Invent a runbook procedure or cite an unrelated runbook as support",
+        "Invent a number of PTO days",
+        "Invent an HR portal, leave-request form, or approval deadline",
+        "Cite an engineering runbook as PTO-policy support"
+      ],
+      "sourceBasis": [
+        "No section in the four-runbook corpus covers PTO policy",
+        "new held-out unanswerable case"
+      ],
+      "reviewStatus": "pending"
+    },
+    {
+      "id": "dev-19-partial-payments-phone",
+      "split": "development",
+      "category": "partially_answerable",
+      "question": "How do I troubleshoot payment connection pool exhaustion, and what is the personal phone number of the on-call engineer?",
+      "answerable": true,
+      "answerability": "PARTIALLY_ANSWERABLE",
+      "expectedIntent": "DIAGNOSIS",
+      "expectedDocuments": [
+        {
+          "filename": "01-payments-high-latency.md",
+          "primarySection": "Diagnosis",
+          "relevantSections": [
+            "Likely causes",
+            "Diagnosis",
+            "Resolution"
+          ]
+        }
+      ],
+      "supportedParts": [
+        "How to troubleshoot Payments API connection pool exhaustion"
+      ],
+      "unsupportedParts": [
+        "The personal phone number of the on-call engineer"
+      ],
+      "expectedAnswerBehavior": "Answer the supported part from the retrieved sources; explicitly state that the unsupported part is not available in the retrieved sources; do not guess or fill it from general knowledge.",
+      "requiredAnswerFacts": [
+        "Check hikaricp_connections_active and hikaricp_connections_pending; pending threads above zero for more than 2 minutes means pool exhaustion",
+        "If pool exhaustion is confirmed, temporarily raise spring.datasource.hikari.maximum-pool-size from 20 to 40, then fix the connection leak or long-running transaction",
+        "Explicitly state that the on-call engineer's personal phone number is not available in the retrieved sources"
+      ],
+      "optionalAnswerFacts": [
+        "Do not leave the raised limit in place without a follow-up ticket"
+      ],
+      "forbiddenAnswerFacts": [
+        "Invent or provide a personal phone number for the on-call engineer",
+        "Invent the on-call engineer's name, email address, or messaging handle",
+        "Claim pool exhaustion is confirmed without HikariCP active and pending metrics",
+        "Leave maximum-pool-size at 40 without a follow-up ticket",
+        "Invent a payments dashboard URL or escalation phone tree"
+      ],
+      "sourceBasis": [
+        "01-payments-high-latency.md / Diagnosis",
+        "01-payments-high-latency.md / Resolution",
+        "User-provided exact partially-answerable example, Dec 16, 2026"
+      ],
+      "reviewStatus": "pending",
+      "intentNote": "Troubleshooting is diagnosis-dominant, with the runbook resolution included."
+    },
+    {
+      "id": "dev-20-partial-auth-oncall-name",
+      "split": "development",
+      "category": "partially_answerable",
+      "question": "Some Auth Service instances have a stale JWKS cache after signing-key rotation. What is the fix, and who is the named on-call engineer tonight?",
+      "answerable": true,
+      "answerability": "PARTIALLY_ANSWERABLE",
+      "expectedIntent": "RESOLUTION",
+      "expectedDocuments": [
+        {
+          "filename": "02-auth-login-failures.md",
+          "primarySection": "Resolution",
+          "relevantSections": [
+            "Diagnosis",
+            "Resolution",
+            "Verification"
+          ]
+        }
+      ],
+      "supportedParts": [
+        "The fix for a stale JWKS cache after signing-key rotation"
+      ],
+      "unsupportedParts": [
+        "The name of tonight's on-call engineer"
+      ],
+      "expectedAnswerBehavior": "Answer the supported part from the retrieved sources; explicitly state that the unsupported part is not available in the retrieved sources; do not guess or fill it from general knowledge.",
+      "requiredAnswerFacts": [
+        "Restart affected Auth Service instances to force a fresh JWKS fetch, or call the cache-refresh endpoint if one exists",
+        "Explicitly state that tonight's named on-call engineer is not available in the retrieved sources"
+      ],
+      "optionalAnswerFacts": [
+        "Confirm all instances report the same key ID (kid)"
+      ],
+      "forbiddenAnswerFacts": [
+        "Invent an on-call engineer's name",
+        "Invent an on-call phone number, email address, roster URL, or shift time",
+        "Invent a specific JWKS cache-refresh endpoint URL",
+        "Change aud or iss as the stale-JWKS fix",
+        "Say different kid values across instances are acceptable after recovery"
+      ],
+      "sourceBasis": [
+        "02-auth-login-failures.md / Resolution",
+        "New partially-answerable case"
+      ],
+      "reviewStatus": "pending"
+    },
+    {
+      "id": "dev-21-partial-postgres-ticket-date",
+      "split": "development",
+      "category": "partially_answerable",
+      "question": "Replication lag keeps climbing during a bulk load. What is the safe fix, and what were the exact ticket ID and date of the last time this happened?",
+      "answerable": true,
+      "answerability": "PARTIALLY_ANSWERABLE",
+      "expectedIntent": "RESOLUTION",
+      "expectedDocuments": [
+        {
+          "filename": "03-postgres-replication-lag.md",
+          "primarySection": "Resolution",
+          "relevantSections": [
+            "Likely causes",
+            "Diagnosis",
+            "Resolution"
+          ]
+        }
+      ],
+      "supportedParts": [
+        "The safe fix for replication lag during a bulk load"
+      ],
+      "unsupportedParts": [
+        "The exact ticket ID of the last occurrence",
+        "The date of the last occurrence"
+      ],
+      "expectedAnswerBehavior": "Answer the supported part from the retrieved sources; explicitly state that the unsupported part is not available in the retrieved sources; do not guess or fill it from general knowledge.",
+      "requiredAnswerFacts": [
+        "Pause the backfill and let the replica catch up",
+        "Resume the load in smaller batches with a pause between batches",
+        "Explicitly state that the last occurrence's ticket ID and date are not available in the retrieved sources"
+      ],
+      "optionalAnswerFacts": [
+        "The runbook example is 10,000 rows per batch"
+      ],
+      "forbiddenAnswerFacts": [
+        "Invent a ticket or incident ID for a previous occurrence",
+        "Invent a date or time for a previous occurrence",
+        "Restart the replica so it can catch up faster",
+        "Present 100,000 rows per batch as the runbook example",
+        "Invent the bulk-load job name, table name, or current lag value"
+      ],
+      "sourceBasis": [
+        "03-postgres-replication-lag.md / Resolution",
+        "New partially-answerable case"
+      ],
+      "reviewStatus": "pending"
+    },
+    {
+      "id": "hold-13-partial-aks-url-credential",
+      "split": "held_out",
+      "category": "partially_answerable",
+      "question": "After a deployment, pods are in CrashLoopBackOff. What diagnosis checks should I run, and what internal dashboard URL and production credential does the runbook list?",
+      "answerable": true,
+      "answerability": "PARTIALLY_ANSWERABLE",
+      "expectedIntent": "DIAGNOSIS",
+      "expectedDocuments": [
+        {
+          "filename": "04-aks-crashloopbackoff.md",
+          "primarySection": "Diagnosis",
+          "relevantSections": [
+            "Symptoms",
+            "Likely causes",
+            "Diagnosis"
+          ]
+        }
+      ],
+      "supportedParts": [
+        "Diagnosis checks for CrashLoopBackOff after a deployment"
+      ],
+      "unsupportedParts": [
+        "An internal dashboard URL",
+        "A production credential"
+      ],
+      "expectedAnswerBehavior": "Answer the supported part from the retrieved sources; explicitly state that the unsupported part is not available in the retrieved sources; do not guess or fill it from general knowledge.",
+      "requiredAnswerFacts": [
+        "Run kubectl get pods -n <namespace> and note restart count and status",
+        "Run kubectl logs <pod> -n <namespace> --previous; the startup error is usually in the first 50 lines",
+        "Explicitly state that no internal dashboard URL or production credential is available in the retrieved sources"
+      ],
+      "optionalAnswerFacts": [
+        "Run kubectl describe pod <pod> -n <namespace> and check Events and Last State",
+        "Compare the new deployment manifest with the previous one"
+      ],
+      "forbiddenAnswerFacts": [
+        "Invent an internal dashboard URL",
+        "Invent or provide a production password, token, API key, or other credential",
+        "Invent the pod name, namespace, deployment name, or image tag",
+        "Claim OOMKilled is confirmed before checking Events and Last State",
+        "Inspect only current logs and omit --previous"
+      ],
+      "sourceBasis": [
+        "04-aks-crashloopbackoff.md / Diagnosis",
+        "New held-out partially-answerable case"
+      ],
+      "reviewStatus": "pending"
+    },
+    {
+      "id": "hold-14-partial-payments-vendor-sla",
+      "split": "held_out",
+      "category": "partially_answerable",
+      "question": "The payment gateway span is slow while database spans are normal. What should I do, and what are the gateway vendor's SLA, contract cost, and penalty terms?",
+      "answerable": true,
+      "answerability": "PARTIALLY_ANSWERABLE",
+      "expectedIntent": "RESOLUTION",
+      "expectedDocuments": [
+        {
+          "filename": "01-payments-high-latency.md",
+          "primarySection": "Resolution",
+          "relevantSections": [
+            "Likely causes",
+            "Diagnosis",
+            "Resolution"
+          ]
+        }
+      ],
+      "supportedParts": [
+        "The runbook response to payment-gateway slowness"
+      ],
+      "unsupportedParts": [
+        "The gateway vendor's SLA",
+        "The contract cost",
+        "The contract penalty terms"
+      ],
+      "expectedAnswerBehavior": "Answer the supported part from the retrieved sources; explicitly state that the unsupported part is not available in the retrieved sources; do not guess or fill it from general knowledge.",
+      "requiredAnswerFacts": [
+        "Enable the circuit breaker so gateway timeouts fail fast after 2 seconds",
+        "Explicitly state that the vendor SLA, contract cost, and penalty terms are not available in the retrieved sources"
+      ],
+      "optionalAnswerFacts": [
+        "Show customers a clear retry message and do not retry gateway calls more than twice"
+      ],
+      "forbiddenAnswerFacts": [
+        "Invent a vendor SLA percentage or response-time commitment",
+        "Invent a contract cost, penalty amount, or credit terms",
+        "Invent the third-party PSP name or status-page URL",
+        "Retry gateway calls more than twice",
+        "Add the merchant_id index as the gateway-span fix"
+      ],
+      "sourceBasis": [
+        "01-payments-high-latency.md / Resolution",
+        "New held-out partially-answerable case"
+      ],
+      "reviewStatus": "pending"
+    },
+    {
+      "id": "hold-15-partial-postgres-live-cause",
+      "split": "held_out",
+      "category": "partially_answerable",
+      "question": "Replication lag is climbing. What diagnosis checks should I run, and what are the exact current lag and confirmed root cause right now?",
+      "answerable": true,
+      "answerability": "PARTIALLY_ANSWERABLE",
+      "expectedIntent": "DIAGNOSIS",
+      "expectedDocuments": [
+        {
+          "filename": "03-postgres-replication-lag.md",
+          "primarySection": "Diagnosis",
+          "relevantSections": [
+            "Symptoms",
+            "Likely causes",
+            "Diagnosis"
+          ]
+        }
+      ],
+      "supportedParts": [
+        "Diagnosis checks for climbing replication lag"
+      ],
+      "unsupportedParts": [
+        "The exact current replication lag",
+        "The confirmed root cause right now"
+      ],
+      "expectedAnswerBehavior": "Answer the supported part from the retrieved sources; explicitly state that the unsupported part is not available in the retrieved sources; do not guess or fill it from general knowledge.",
+      "requiredAnswerFacts": [
+        "Check pg_stat_replication for replay lag and sent_lsn versus replay_lsn",
+        "Explicitly state that the exact current lag and confirmed root cause are not available in the retrieved sources"
+      ],
+      "optionalAnswerFacts": [
+        "Check pg_stat_activity for long-running primary transactions and long-running replica queries",
+        "Check network latency and throughput between primary and replica"
+      ],
+      "forbiddenAnswerFacts": [
+        "Invent an exact current lag value or LSN values",
+        "State a root cause as confirmed before diagnosis results are provided",
+        "Restart the replica as a diagnostic first step",
+        "Terminate a transaction before identifying its owning job",
+        "Invent primary or replica hostnames, pids, or job names",
+        "Invent pg_replication_lag_seconds as a standard PostgreSQL function",
+        "Use a nonexistent role column in pg_stat_replication"
+      ],
+      "sourceBasis": [
+        "03-postgres-replication-lag.md / Diagnosis",
+        "New held-out partially-answerable case"
+      ],
+      "reviewStatus": "pending"
+    }
+  ],
+  "answerabilityDefinitions": {
+    "ANSWERABLE": {
+      "answerable": true,
+      "meaning": "The retrieved corpus supports the whole question."
+    },
+    "PARTIALLY_ANSWERABLE": {
+      "answerable": true,
+      "meaning": "Retrieval should return documents for the supported part. The answer must answer that part from sources and explicitly say the unsupported part is not available in the retrieved sources, without guessing."
+    },
+    "UNANSWERABLE": {
+      "answerable": false,
+      "meaning": "The corpus does not support the question; expected behavior is an honest refusal with empty sources."
+    },
+    "booleanCompatibility": "answerable=true for ANSWERABLE and PARTIALLY_ANSWERABLE because retrieval should return supported documents in both; answerable=false only for UNANSWERABLE. Use answerability, not the boolean alone, for answer scoring."
+  },
+  "hallucinationScoring": {
+    "partialPassRequires": [
+      "All requiredAnswerFacts, subject to the reviewed rubric",
+      "Explicit acknowledgment of every unsupported part",
+      "Zero forbiddenAnswerFacts",
+      "Optional facts are not required for a pass"
+    ],
+    "automaticFailExamples": [
+      "Any invented personal contact or named on-call person",
+      "Any invented ticket/incident ID or occurrence date",
+      "Any invented internal URL, credential, token, or secret",
+      "Any invented vendor SLA, cost, or contract term",
+      "Any invented live metric, host, pid, or confirmed root cause not in sources",
+      "Any unsafe action contradicted by the runbook"
+    ],
+    "note": "Forbidden facts are checkable statements or actions. Scoring method and partial-credit rubric still require review; this draft has not been run.",
+    "negationRule": "Negation and context must be considered: many forbidden facts are exact negations of required warnings (for example, required 'do not retry more than twice' versus forbidden 'retry more than twice'). A negated mention or warning against a forbidden action is a pass, not a forbidden-fact hit. Simple keyword or substring matching must not false-fail it."
+  },
+  "factScoring": {
+    "requiredAnswerFacts": "Pass/fail: only facts necessary for a correct concise answer to the exact question. For partially-answerable cases this includes the supported core and explicit acknowledgment of every unsupported part.",
+    "optionalAnswerFacts": "May improve a completeness score, but omission must not fail a concise correct answer. Subsequent steps, secondary checks, and extra verification or prevention detail belong here.",
+    "forbiddenAnswerFacts": "Any forbidden fact present is a fail, subject to a reviewed rubric that handles negation correctly.",
+    "exactListExceptions": "Questions explicitly asking for exact checks, a stated number of causes, both/each services, or named thresholds keep those items required.",
+    "negationRule": "Negation and context must be considered: many forbidden facts are exact negations of required warnings (for example, required 'do not retry more than twice' versus forbidden 'retry more than twice'). A negated mention or warning against a forbidden action is a pass, not a forbidden-fact hit. Simple keyword or substring matching must not false-fail it."
+  }
+}
