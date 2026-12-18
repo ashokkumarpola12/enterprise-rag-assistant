@@ -12,7 +12,7 @@ public record GoldenEvaluationCase(
         String category,
         String question,
 
-        boolean answerable,
+        Boolean answerable,
         Answerability answerability,
         QuestionIntent expectedIntent,
 
