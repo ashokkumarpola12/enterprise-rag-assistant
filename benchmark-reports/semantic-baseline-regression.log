@@ -1,0 +1,1058 @@
+[INFO] Scanning for projects...
+[INFO] Loaded 24953 auto-discovered prefixes for remote repository central (prefixes-central.txt)
+[INFO] 
+[INFO] --------------< com.enterprise:enterprise-rag-assistant >---------------
+[INFO] Building enterprise-rag-assistant 0.0.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] Loaded 64 auto-discovered prefixes for remote repository apache.snapshots (prefixes-apache.snapshots.txt)
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ enterprise-rag-assistant ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] Copying 0 resource from src/main/resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.14.1:compile (default-compile) @ enterprise-rag-assistant ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ enterprise-rag-assistant ---
+[INFO] Copying 2 resources from src/test/resources to target/test-classes
+[INFO] 
+[INFO] --- compiler:3.14.1:testCompile (default-testCompile) @ enterprise-rag-assistant ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 41 source files with javac [debug parameters release 21] to target/test-classes
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ enterprise-rag-assistant ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.enterprise.rag.evaluation.RagRetrievalEvaluationTest
+14:29:22.292 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.enterprise.rag.evaluation.RagRetrievalEvaluationTest]: RagRetrievalEvaluationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+14:29:22.356 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.enterprise.rag.EnterpriseRagAssistantApplication for test class com.enterprise.rag.evaluation.RagRetrievalEvaluationTest
+14:29:22.396 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.enterprise.rag.evaluation.RagRetrievalEvaluationTest]: RagRetrievalEvaluationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+14:29:22.397 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.enterprise.rag.EnterpriseRagAssistantApplication for test class com.enterprise.rag.evaluation.RagRetrievalEvaluationTest
+14:29:22.437 [main] INFO org.springframework.boot.devtools.restart.RestartApplicationListener -- Restart disabled due to context in which it is running
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.0.9)
+
+2026-12-18T14:29:22.570-06:00  INFO 73744 --- [enterprise-rag-assistant] [           main] c.e.r.e.RagRetrievalEvaluationTest       : Starting RagRetrievalEvaluationTest using Java 21.0.9 with PID 73744 (started by ashokpola in /Users/ashokpola/Desktop/w2roletcs/enterprise-rag-assistant)
+2026-12-18T14:29:22.571-06:00  INFO 73744 --- [enterprise-rag-assistant] [           main] c.e.r.e.RagRetrievalEvaluationTest       : No active profile set, falling back to 1 default profile: "default"
+2026-12-18T14:29:23.505-06:00  INFO 73744 --- [enterprise-rag-assistant] [           main] c.e.r.e.RagRetrievalEvaluationTest       : Started RagRetrievalEvaluationTest in 1.072 seconds (process running for 1.646)
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+WARNING: A Java agent has been loaded dynamically (/Users/ashokpola/.m2/repository/net/bytebuddy/byte-buddy-agent/1.17.8/byte-buddy-agent-1.17.8.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+2026-12-18T14:29:24.058-06:00 ERROR 73744 --- [enterprise-rag-assistant] [           main] i.n.r.d.DnsServerAddressStreamProviders  : Unable to load io.netty.resolver.dns.macos.MacOSDnsServerAddressStreamProvider, fallback to system defaults. This may result in incorrect DNS resolutions on MacOS. Check whether you have a dependency on 'io.netty:netty-resolver-dns-native-macos'. Use DEBUG level to see the full stack: java.lang.UnsatisfiedLinkError: failed to load the required native library
+2026-12-18T14:29:24.565-06:00  INFO 73744 --- [enterprise-rag-assistant] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-18T14:29:24.700-06:00  INFO 73744 --- [enterprise-rag-assistant] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@7fb46c10
+2026-12-18T14:29:24.700-06:00  INFO 73744 --- [enterprise-rag-assistant] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+Regression baseline completed successfully
+
+================================================================================
+RETRIEVAL BENCHMARK CONFIGURATION
+================================================================================
+Evaluation split: REGRESSION
+Retrieval strategy: SEMANTIC_BASELINE
+Top K: 3
+Maximum cosine distance: 0.400000
+Total questions: 10
+
+================================================================================
+DATASET DISTRIBUTION
+================================================================================
+Answerable questions: 10
+Partially answerable questions: 0
+Unanswerable questions: 0
+Quality applicable questions: 10
+Expected acceptance questions: 10
+Expected rejection questions: 0
+
+================================================================================
+INDIVIDUAL QUESTION EVALUATION
+================================================================================
+
+--------------------------------------------------------------------------------
+QUESTION 1 OF 10
+
+Case ID: reg-01-payments-diagnosis
+Category: regression_smoke
+Question: Checkout is timing out and p95 latency is over 2 seconds. What should I check first?
+Answerability: ANSWERABLE
+Rejection outcome: CORRECT_ACCEPTANCE
+Raw retrieved chunks: 3
+Selected chunks: 3
+Filtered chunks: 0
+
+Expected relevant sections:
+  - 01-payments-high-latency.md | Symptoms
+  - 01-payments-high-latency.md | Likely causes
+  - 01-payments-high-latency.md | Diagnosis
+
+Expected primary sections:
+  - 01-payments-high-latency.md | Diagnosis
+
+RAW RETRIEVAL RANKING
+  Rank 1
+    Chunk ID: bd108ff5-9da7-416b-ae07-0617bbb4e833
+    Document: 01-payments-high-latency.md
+    Section: Symptoms
+    Chunk index: 1
+    Cosine distance: 0.174337
+    Relevance: RELEVANT_SECTION
+    Selection: SELECTED
+
+  Rank 2
+    Chunk ID: 8a9487db-838b-4d5f-beee-2206d92eeccf
+    Document: 01-payments-high-latency.md
+    Section: Diagnosis
+    Chunk index: 3
+    Cosine distance: 0.268112
+    Relevance: PRIMARY_SECTION
+    Selection: SELECTED
+
+  Rank 3
+    Chunk ID: e3309457-4eec-4e6d-b49b-aa747342cd11
+    Document: 01-payments-high-latency.md
+    Section: Verification
+    Chunk index: 5
+    Cosine distance: 0.274518
+    Relevance: UNEXPECTED_SECTION
+    Selection: SELECTED
+
+
+SELECTED RETRIEVAL RANKING
+  Rank 1
+    Chunk ID: bd108ff5-9da7-416b-ae07-0617bbb4e833
+    Document: 01-payments-high-latency.md
+    Section: Symptoms
+    Chunk index: 1
+    Cosine distance: 0.174337
+    Relevance: RELEVANT_SECTION
+    Selection: SELECTED
+
+  Rank 2
+    Chunk ID: 8a9487db-838b-4d5f-beee-2206d92eeccf
+    Document: 01-payments-high-latency.md
+    Section: Diagnosis
+    Chunk index: 3
+    Cosine distance: 0.268112
+    Relevance: PRIMARY_SECTION
+    Selection: SELECTED
+
+  Rank 3
+    Chunk ID: e3309457-4eec-4e6d-b49b-aa747342cd11
+    Document: 01-payments-high-latency.md
+    Section: Verification
+    Chunk index: 5
+    Cosine distance: 0.274518
+    Relevance: UNEXPECTED_SECTION
+    Selection: SELECTED
+
+
+QUESTION METRICS
+Precision@K: 66.67%
+Recall@K: 66.67%
+Reciprocal rank@K: 0.500000
+Primary section accuracy@1: 0.00%
+Document coverage@K: 100.00%
+Primary section coverage@K: 100.00%
+Document contamination ratio@K: 0.00%
+Section contamination ratio@K: 33.33%
+Document contaminated: false
+Rejection outcome: CORRECT_ACCEPTANCE
+
+--------------------------------------------------------------------------------
+QUESTION 2 OF 10
+
+Case ID: reg-02-payments-pool
+Category: regression_smoke
+Question: How do I tell whether payment timeouts are caused by the database connection pool?
+Answerability: ANSWERABLE
+Rejection outcome: CORRECT_ACCEPTANCE
+Raw retrieved chunks: 3
+Selected chunks: 3
+Filtered chunks: 0
+
+Expected relevant sections:
+  - 01-payments-high-latency.md | Likely causes
+  - 01-payments-high-latency.md | Diagnosis
+  - 01-payments-high-latency.md | Resolution
+
+Expected primary sections:
+  - 01-payments-high-latency.md | Diagnosis
+
+RAW RETRIEVAL RANKING
+  Rank 1
+    Chunk ID: 96d1ae50-b987-4232-8510-48ce8dea7ea6
+    Document: 01-payments-high-latency.md
+    Section: Likely causes
+    Chunk index: 2
+    Cosine distance: 0.229147
+    Relevance: RELEVANT_SECTION
+    Selection: SELECTED
+
+  Rank 2
+    Chunk ID: 8a9487db-838b-4d5f-beee-2206d92eeccf
+    Document: 01-payments-high-latency.md
+    Section: Diagnosis
+    Chunk index: 3
+    Cosine distance: 0.277443
+    Relevance: PRIMARY_SECTION
+    Selection: SELECTED
+
+  Rank 3
+    Chunk ID: bd108ff5-9da7-416b-ae07-0617bbb4e833
+    Document: 01-payments-high-latency.md
+    Section: Symptoms
+    Chunk index: 1
+    Cosine distance: 0.297957
+    Relevance: UNEXPECTED_SECTION
+    Selection: SELECTED
+
+
+SELECTED RETRIEVAL RANKING
+  Rank 1
+    Chunk ID: 96d1ae50-b987-4232-8510-48ce8dea7ea6
+    Document: 01-payments-high-latency.md
+    Section: Likely causes
+    Chunk index: 2
+    Cosine distance: 0.229147
+    Relevance: RELEVANT_SECTION
+    Selection: SELECTED
+
+  Rank 2
+    Chunk ID: 8a9487db-838b-4d5f-beee-2206d92eeccf
+    Document: 01-payments-high-latency.md
+    Section: Diagnosis
+    Chunk index: 3
+    Cosine distance: 0.277443
+    Relevance: PRIMARY_SECTION
+    Selection: SELECTED
+
+  Rank 3
+    Chunk ID: bd108ff5-9da7-416b-ae07-0617bbb4e833
+    Document: 01-payments-high-latency.md
+    Section: Symptoms
+    Chunk index: 1
+    Cosine distance: 0.297957
+    Relevance: UNEXPECTED_SECTION
+    Selection: SELECTED
+
+
+QUESTION METRICS
+Precision@K: 66.67%
+Recall@K: 66.67%
+Reciprocal rank@K: 0.500000
+Primary section accuracy@1: 0.00%
+Document coverage@K: 100.00%
+Primary section coverage@K: 100.00%
+Document contamination ratio@K: 0.00%
+Section contamination ratio@K: 33.33%
+Document contaminated: false
+Rejection outcome: CORRECT_ACCEPTANCE
+
+--------------------------------------------------------------------------------
+QUESTION 3 OF 10
+
+Case ID: reg-03-auth-invalid-token
+Category: regression_smoke
+Question: Users get "invalid token" right after logging in. What is the most likely cause?
+Answerability: ANSWERABLE
+Rejection outcome: CORRECT_ACCEPTANCE
+Raw retrieved chunks: 3
+Selected chunks: 3
+Filtered chunks: 0
+
+Expected relevant sections:
+  - 02-auth-login-failures.md | Symptoms
+  - 02-auth-login-failures.md | Likely causes
+  - 02-auth-login-failures.md | Diagnosis
+
+Expected primary sections:
+  - 02-auth-login-failures.md | Likely causes
+
+RAW RETRIEVAL RANKING
+  Rank 1
+    Chunk ID: 00dd722b-9542-4306-87ce-2a8d5feb3997
+    Document: 02-auth-login-failures.md
+    Section: Symptoms
+    Chunk index: 1
+    Cosine distance: 0.224665
+    Relevance: RELEVANT_SECTION
+    Selection: SELECTED
+
+  Rank 2
+    Chunk ID: a660dc1f-7fa2-4007-bd0c-5cde74f54662
+    Document: 02-auth-login-failures.md
+    Section: Diagnosis
+    Chunk index: 3
+    Cosine distance: 0.263500
+    Relevance: RELEVANT_SECTION
+    Selection: SELECTED
+
+  Rank 3
+    Chunk ID: 57e3f713-5e8d-4ecb-90c2-124ca307a813
+    Document: 02-auth-login-failures.md
+    Section: Likely causes
+    Chunk index: 2
+    Cosine distance: 0.264660
+    Relevance: PRIMARY_SECTION
+    Selection: SELECTED
+
+
+SELECTED RETRIEVAL RANKING
+  Rank 1
+    Chunk ID: 00dd722b-9542-4306-87ce-2a8d5feb3997
+    Document: 02-auth-login-failures.md
+    Section: Symptoms
+    Chunk index: 1
+    Cosine distance: 0.224665
+    Relevance: RELEVANT_SECTION
+    Selection: SELECTED
+
+  Rank 2
+    Chunk ID: a660dc1f-7fa2-4007-bd0c-5cde74f54662
+    Document: 02-auth-login-failures.md
+    Section: Diagnosis
+    Chunk index: 3
+    Cosine distance: 0.263500
+    Relevance: RELEVANT_SECTION
+    Selection: SELECTED
+
+  Rank 3
+    Chunk ID: 57e3f713-5e8d-4ecb-90c2-124ca307a813
+    Document: 02-auth-login-failures.md
+    Section: Likely causes
+    Chunk index: 2
+    Cosine distance: 0.264660
+    Relevance: PRIMARY_SECTION
+    Selection: SELECTED
+
+
+QUESTION METRICS
+Precision@K: 100.00%
+Recall@K: 100.00%
+Reciprocal rank@K: 0.333333
+Primary section accuracy@1: 0.00%
+Document coverage@K: 100.00%
+Primary section coverage@K: 100.00%
+Document contamination ratio@K: 0.00%
+Section contamination ratio@K: 0.00%
+Document contaminated: false
+Rejection outcome: CORRECT_ACCEPTANCE
+
+--------------------------------------------------------------------------------
+QUESTION 4 OF 10
+
+Case ID: reg-04-auth-jwks
+Category: regression_smoke
+Question: After a signing-key rotation, some Auth Service instances reject tokens and others do not. What do I do?
+Answerability: ANSWERABLE
+Rejection outcome: CORRECT_ACCEPTANCE
+Raw retrieved chunks: 3
+Selected chunks: 3
+Filtered chunks: 0
+
+Expected relevant sections:
+  - 02-auth-login-failures.md | Likely causes
+  - 02-auth-login-failures.md | Diagnosis
+  - 02-auth-login-failures.md | Resolution
+
+Expected primary sections:
+  - 02-auth-login-failures.md | Resolution
+
+RAW RETRIEVAL RANKING
+  Rank 1
+    Chunk ID: 57e3f713-5e8d-4ecb-90c2-124ca307a813
+    Document: 02-auth-login-failures.md
+    Section: Likely causes
+    Chunk index: 2
+    Cosine distance: 0.220321
+    Relevance: RELEVANT_SECTION
+    Selection: SELECTED
+
+  Rank 2
+    Chunk ID: a660dc1f-7fa2-4007-bd0c-5cde74f54662
+    Document: 02-auth-login-failures.md
+    Section: Diagnosis
+    Chunk index: 3
+    Cosine distance: 0.315633
+    Relevance: RELEVANT_SECTION
+    Selection: SELECTED
+
+  Rank 3
+    Chunk ID: 11155187-ea17-4c03-b293-f661379418a9
+    Document: 02-auth-login-failures.md
+    Section: Resolution
+    Chunk index: 4
+    Cosine distance: 0.324096
+    Relevance: PRIMARY_SECTION
+    Selection: SELECTED
+
+
+SELECTED RETRIEVAL RANKING
+  Rank 1
+    Chunk ID: 57e3f713-5e8d-4ecb-90c2-124ca307a813
+    Document: 02-auth-login-failures.md
+    Section: Likely causes
+    Chunk index: 2
+    Cosine distance: 0.220321
+    Relevance: RELEVANT_SECTION
+    Selection: SELECTED
+
+  Rank 2
+    Chunk ID: a660dc1f-7fa2-4007-bd0c-5cde74f54662
+    Document: 02-auth-login-failures.md
+    Section: Diagnosis
+    Chunk index: 3
+    Cosine distance: 0.315633
+    Relevance: RELEVANT_SECTION
+    Selection: SELECTED
+
+  Rank 3
+    Chunk ID: 11155187-ea17-4c03-b293-f661379418a9
+    Document: 02-auth-login-failures.md
+    Section: Resolution
+    Chunk index: 4
+    Cosine distance: 0.324096
+    Relevance: PRIMARY_SECTION
+    Selection: SELECTED
+
+
+QUESTION METRICS
+Precision@K: 100.00%
+Recall@K: 100.00%
+Reciprocal rank@K: 0.333333
+Primary section accuracy@1: 0.00%
+Document coverage@K: 100.00%
+Primary section coverage@K: 100.00%
+Document contamination ratio@K: 0.00%
+Section contamination ratio@K: 0.00%
+Document contaminated: false
+Rejection outcome: CORRECT_ACCEPTANCE
+
+--------------------------------------------------------------------------------
+QUESTION 5 OF 10
+
+Case ID: reg-05-postgres-stale
+Category: regression_smoke
+Question: Reports show stale data and recent records are missing from the read replica. How do I diagnose it?
+Answerability: ANSWERABLE
+Rejection outcome: CORRECT_ACCEPTANCE
+Raw retrieved chunks: 3
+Selected chunks: 3
+Filtered chunks: 0
+
+Expected relevant sections:
+  - 03-postgres-replication-lag.md | Symptoms
+  - 03-postgres-replication-lag.md | Likely causes
+  - 03-postgres-replication-lag.md | Diagnosis
+
+Expected primary sections:
+  - 03-postgres-replication-lag.md | Diagnosis
+
+RAW RETRIEVAL RANKING
+  Rank 1
+    Chunk ID: 26e727c2-061d-46c7-a7d2-270cb121500e
+    Document: 03-postgres-replication-lag.md
+    Section: Symptoms
+    Chunk index: 1
+    Cosine distance: 0.167579
+    Relevance: RELEVANT_SECTION
+    Selection: SELECTED
+
+  Rank 2
+    Chunk ID: 3f31b800-a5f4-4cdb-8f31-58c1670728e7
+    Document: 03-postgres-replication-lag.md
+    Section: Diagnosis
+    Chunk index: 3
+    Cosine distance: 0.322033
+    Relevance: PRIMARY_SECTION
+    Selection: SELECTED
+
+  Rank 3
+    Chunk ID: 89b00e87-a0ab-42a2-a79f-6a83d0668889
+    Document: 03-postgres-replication-lag.md
+    Section: Likely causes
+    Chunk index: 2
+    Cosine distance: 0.324992
+    Relevance: RELEVANT_SECTION
+    Selection: SELECTED
+
+
+SELECTED RETRIEVAL RANKING
+  Rank 1
+    Chunk ID: 26e727c2-061d-46c7-a7d2-270cb121500e
+    Document: 03-postgres-replication-lag.md
+    Section: Symptoms
+    Chunk index: 1
+    Cosine distance: 0.167579
+    Relevance: RELEVANT_SECTION
+    Selection: SELECTED
+
+  Rank 2
+    Chunk ID: 3f31b800-a5f4-4cdb-8f31-58c1670728e7
+    Document: 03-postgres-replication-lag.md
+    Section: Diagnosis
+    Chunk index: 3
+    Cosine distance: 0.322033
+    Relevance: PRIMARY_SECTION
+    Selection: SELECTED
+
+  Rank 3
+    Chunk ID: 89b00e87-a0ab-42a2-a79f-6a83d0668889
+    Document: 03-postgres-replication-lag.md
+    Section: Likely causes
+    Chunk index: 2
+    Cosine distance: 0.324992
+    Relevance: RELEVANT_SECTION
+    Selection: SELECTED
+
+
+QUESTION METRICS
+Precision@K: 100.00%
+Recall@K: 100.00%
+Reciprocal rank@K: 0.500000
+Primary section accuracy@1: 0.00%
+Document coverage@K: 100.00%
+Primary section coverage@K: 100.00%
+Document contamination ratio@K: 0.00%
+Section contamination ratio@K: 0.00%
+Document contaminated: false
+Rejection outcome: CORRECT_ACCEPTANCE
+
+--------------------------------------------------------------------------------
+QUESTION 6 OF 10
+
+Case ID: reg-06-postgres-bulk-load
+Category: regression_smoke
+Question: Replication lag keeps climbing during a bulk load. What is the safe fix?
+Answerability: ANSWERABLE
+Rejection outcome: CORRECT_ACCEPTANCE
+Raw retrieved chunks: 3
+Selected chunks: 3
+Filtered chunks: 0
+
+Expected relevant sections:
+  - 03-postgres-replication-lag.md | Likely causes
+  - 03-postgres-replication-lag.md | Diagnosis
+  - 03-postgres-replication-lag.md | Resolution
+
+Expected primary sections:
+  - 03-postgres-replication-lag.md | Resolution
+
+RAW RETRIEVAL RANKING
+  Rank 1
+    Chunk ID: aa6a449a-6e3d-4204-a60c-374ff3e692eb
+    Document: 03-postgres-replication-lag.md
+    Section: Resolution
+    Chunk index: 4
+    Cosine distance: 0.217375
+    Relevance: PRIMARY_SECTION
+    Selection: SELECTED
+
+  Rank 2
+    Chunk ID: 89ef2f9f-f99e-4a6e-b83f-c76590fb0f70
+    Document: 03-postgres-replication-lag.md
+    Section: Prevention
+    Chunk index: 6
+    Cosine distance: 0.223892
+    Relevance: UNEXPECTED_SECTION
+    Selection: SELECTED
+
+  Rank 3
+    Chunk ID: 26e727c2-061d-46c7-a7d2-270cb121500e
+    Document: 03-postgres-replication-lag.md
+    Section: Symptoms
+    Chunk index: 1
+    Cosine distance: 0.272068
+    Relevance: UNEXPECTED_SECTION
+    Selection: SELECTED
+
+
+SELECTED RETRIEVAL RANKING
+  Rank 1
+    Chunk ID: aa6a449a-6e3d-4204-a60c-374ff3e692eb
+    Document: 03-postgres-replication-lag.md
+    Section: Resolution
+    Chunk index: 4
+    Cosine distance: 0.217375
+    Relevance: PRIMARY_SECTION
+    Selection: SELECTED
+
+  Rank 2
+    Chunk ID: 89ef2f9f-f99e-4a6e-b83f-c76590fb0f70
+    Document: 03-postgres-replication-lag.md
+    Section: Prevention
+    Chunk index: 6
+    Cosine distance: 0.223892
+    Relevance: UNEXPECTED_SECTION
+    Selection: SELECTED
+
+  Rank 3
+    Chunk ID: 26e727c2-061d-46c7-a7d2-270cb121500e
+    Document: 03-postgres-replication-lag.md
+    Section: Symptoms
+    Chunk index: 1
+    Cosine distance: 0.272068
+    Relevance: UNEXPECTED_SECTION
+    Selection: SELECTED
+
+
+QUESTION METRICS
+Precision@K: 33.33%
+Recall@K: 33.33%
+Reciprocal rank@K: 1.000000
+Primary section accuracy@1: 100.00%
+Document coverage@K: 100.00%
+Primary section coverage@K: 100.00%
+Document contamination ratio@K: 0.00%
+Section contamination ratio@K: 66.67%
+Document contaminated: false
+Rejection outcome: CORRECT_ACCEPTANCE
+
+--------------------------------------------------------------------------------
+QUESTION 7 OF 10
+
+Case ID: reg-07-aks-crashloop
+Category: regression_smoke
+Question: After a deployment, pods are in CrashLoopBackOff and the service returns 503. What do I check first?
+Answerability: ANSWERABLE
+Rejection outcome: CORRECT_ACCEPTANCE
+Raw retrieved chunks: 3
+Selected chunks: 3
+Filtered chunks: 0
+
+Expected relevant sections:
+  - 04-aks-crashloopbackoff.md | Symptoms
+  - 04-aks-crashloopbackoff.md | Likely causes
+  - 04-aks-crashloopbackoff.md | Diagnosis
+
+Expected primary sections:
+  - 04-aks-crashloopbackoff.md | Diagnosis
+
+RAW RETRIEVAL RANKING
+  Rank 1
+    Chunk ID: 573d6dec-4a12-48d4-a972-efd127630680
+    Document: 04-aks-crashloopbackoff.md
+    Section: Symptoms
+    Chunk index: 1
+    Cosine distance: 0.185219
+    Relevance: RELEVANT_SECTION
+    Selection: SELECTED
+
+  Rank 2
+    Chunk ID: ca927923-df79-48ad-acb7-946d4bd1df0b
+    Document: 04-aks-crashloopbackoff.md
+    Section: Diagnosis
+    Chunk index: 3
+    Cosine distance: 0.262226
+    Relevance: PRIMARY_SECTION
+    Selection: SELECTED
+
+  Rank 3
+    Chunk ID: 60523c4b-fd8f-40c4-82d5-6ce813338fed
+    Document: 04-aks-crashloopbackoff.md
+    Section: Resolution
+    Chunk index: 5
+    Cosine distance: 0.294647
+    Relevance: UNEXPECTED_SECTION
+    Selection: SELECTED
+
+
+SELECTED RETRIEVAL RANKING
+  Rank 1
+    Chunk ID: 573d6dec-4a12-48d4-a972-efd127630680
+    Document: 04-aks-crashloopbackoff.md
+    Section: Symptoms
+    Chunk index: 1
+    Cosine distance: 0.185219
+    Relevance: RELEVANT_SECTION
+    Selection: SELECTED
+
+  Rank 2
+    Chunk ID: ca927923-df79-48ad-acb7-946d4bd1df0b
+    Document: 04-aks-crashloopbackoff.md
+    Section: Diagnosis
+    Chunk index: 3
+    Cosine distance: 0.262226
+    Relevance: PRIMARY_SECTION
+    Selection: SELECTED
+
+  Rank 3
+    Chunk ID: 60523c4b-fd8f-40c4-82d5-6ce813338fed
+    Document: 04-aks-crashloopbackoff.md
+    Section: Resolution
+    Chunk index: 5
+    Cosine distance: 0.294647
+    Relevance: UNEXPECTED_SECTION
+    Selection: SELECTED
+
+
+QUESTION METRICS
+Precision@K: 66.67%
+Recall@K: 66.67%
+Reciprocal rank@K: 0.500000
+Primary section accuracy@1: 0.00%
+Document coverage@K: 100.00%
+Primary section coverage@K: 100.00%
+Document contamination ratio@K: 0.00%
+Section contamination ratio@K: 33.33%
+Document contaminated: false
+Rejection outcome: CORRECT_ACCEPTANCE
+
+--------------------------------------------------------------------------------
+QUESTION 8 OF 10
+
+Case ID: reg-08-aks-oom
+Category: regression_smoke
+Question: A pod was OOMKilled after a deployment. How do I fix the memory sizing?
+Answerability: ANSWERABLE
+Rejection outcome: CORRECT_ACCEPTANCE
+Raw retrieved chunks: 3
+Selected chunks: 3
+Filtered chunks: 0
+
+Expected relevant sections:
+  - 04-aks-crashloopbackoff.md | Likely causes
+  - 04-aks-crashloopbackoff.md | Resolution
+  - 04-aks-crashloopbackoff.md | Prevention
+
+Expected primary sections:
+  - 04-aks-crashloopbackoff.md | Resolution
+
+RAW RETRIEVAL RANKING
+  Rank 1
+    Chunk ID: 53c64649-8567-4fd5-b1ab-5bb8e93507e2
+    Document: 04-aks-crashloopbackoff.md
+    Section: Resolution
+    Chunk index: 4
+    Cosine distance: 0.259343
+    Relevance: PRIMARY_SECTION
+    Selection: SELECTED
+
+  Rank 2
+    Chunk ID: ca927923-df79-48ad-acb7-946d4bd1df0b
+    Document: 04-aks-crashloopbackoff.md
+    Section: Diagnosis
+    Chunk index: 3
+    Cosine distance: 0.342151
+    Relevance: UNEXPECTED_SECTION
+    Selection: SELECTED
+
+  Rank 3
+    Chunk ID: 573d6dec-4a12-48d4-a972-efd127630680
+    Document: 04-aks-crashloopbackoff.md
+    Section: Symptoms
+    Chunk index: 1
+    Cosine distance: 0.356051
+    Relevance: UNEXPECTED_SECTION
+    Selection: SELECTED
+
+
+SELECTED RETRIEVAL RANKING
+  Rank 1
+    Chunk ID: 53c64649-8567-4fd5-b1ab-5bb8e93507e2
+    Document: 04-aks-crashloopbackoff.md
+    Section: Resolution
+    Chunk index: 4
+    Cosine distance: 0.259343
+    Relevance: PRIMARY_SECTION
+    Selection: SELECTED
+
+  Rank 2
+    Chunk ID: ca927923-df79-48ad-acb7-946d4bd1df0b
+    Document: 04-aks-crashloopbackoff.md
+    Section: Diagnosis
+    Chunk index: 3
+    Cosine distance: 0.342151
+    Relevance: UNEXPECTED_SECTION
+    Selection: SELECTED
+
+  Rank 3
+    Chunk ID: 573d6dec-4a12-48d4-a972-efd127630680
+    Document: 04-aks-crashloopbackoff.md
+    Section: Symptoms
+    Chunk index: 1
+    Cosine distance: 0.356051
+    Relevance: UNEXPECTED_SECTION
+    Selection: SELECTED
+
+
+QUESTION METRICS
+Precision@K: 33.33%
+Recall@K: 33.33%
+Reciprocal rank@K: 1.000000
+Primary section accuracy@1: 100.00%
+Document coverage@K: 100.00%
+Primary section coverage@K: 100.00%
+Document contamination ratio@K: 0.00%
+Section contamination ratio@K: 66.67%
+Document contaminated: false
+Rejection outcome: CORRECT_ACCEPTANCE
+
+--------------------------------------------------------------------------------
+QUESTION 9 OF 10
+
+Case ID: reg-09-aks-rollback
+Category: regression_smoke
+Question: I cannot find the cause of a CrashLoopBackOff within 15 minutes. What should I do?
+Answerability: ANSWERABLE
+Rejection outcome: CORRECT_ACCEPTANCE
+Raw retrieved chunks: 3
+Selected chunks: 3
+Filtered chunks: 0
+
+Expected relevant sections:
+  - 04-aks-crashloopbackoff.md | Diagnosis
+  - 04-aks-crashloopbackoff.md | Resolution
+  - 04-aks-crashloopbackoff.md | Verification
+
+Expected primary sections:
+  - 04-aks-crashloopbackoff.md | Resolution
+
+RAW RETRIEVAL RANKING
+  Rank 1
+    Chunk ID: 573d6dec-4a12-48d4-a972-efd127630680
+    Document: 04-aks-crashloopbackoff.md
+    Section: Symptoms
+    Chunk index: 1
+    Cosine distance: 0.292707
+    Relevance: UNEXPECTED_SECTION
+    Selection: SELECTED
+
+  Rank 2
+    Chunk ID: 60523c4b-fd8f-40c4-82d5-6ce813338fed
+    Document: 04-aks-crashloopbackoff.md
+    Section: Resolution
+    Chunk index: 5
+    Cosine distance: 0.339374
+    Relevance: PRIMARY_SECTION
+    Selection: SELECTED
+
+  Rank 3
+    Chunk ID: ca927923-df79-48ad-acb7-946d4bd1df0b
+    Document: 04-aks-crashloopbackoff.md
+    Section: Diagnosis
+    Chunk index: 3
+    Cosine distance: 0.348689
+    Relevance: RELEVANT_SECTION
+    Selection: SELECTED
+
+
+SELECTED RETRIEVAL RANKING
+  Rank 1
+    Chunk ID: 573d6dec-4a12-48d4-a972-efd127630680
+    Document: 04-aks-crashloopbackoff.md
+    Section: Symptoms
+    Chunk index: 1
+    Cosine distance: 0.292707
+    Relevance: UNEXPECTED_SECTION
+    Selection: SELECTED
+
+  Rank 2
+    Chunk ID: 60523c4b-fd8f-40c4-82d5-6ce813338fed
+    Document: 04-aks-crashloopbackoff.md
+    Section: Resolution
+    Chunk index: 5
+    Cosine distance: 0.339374
+    Relevance: PRIMARY_SECTION
+    Selection: SELECTED
+
+  Rank 3
+    Chunk ID: ca927923-df79-48ad-acb7-946d4bd1df0b
+    Document: 04-aks-crashloopbackoff.md
+    Section: Diagnosis
+    Chunk index: 3
+    Cosine distance: 0.348689
+    Relevance: RELEVANT_SECTION
+    Selection: SELECTED
+
+
+QUESTION METRICS
+Precision@K: 66.67%
+Recall@K: 66.67%
+Reciprocal rank@K: 0.500000
+Primary section accuracy@1: 0.00%
+Document coverage@K: 100.00%
+Primary section coverage@K: 100.00%
+Document contamination ratio@K: 0.00%
+Section contamination ratio@K: 33.33%
+Document contaminated: false
+Rejection outcome: CORRECT_ACCEPTANCE
+
+--------------------------------------------------------------------------------
+QUESTION 10 OF 10
+
+Case ID: reg-10-payments-prevention
+Category: regression_smoke
+Question: What should I monitor to catch payment latency problems before customers notice?
+Answerability: ANSWERABLE
+Rejection outcome: CORRECT_ACCEPTANCE
+Raw retrieved chunks: 3
+Selected chunks: 3
+Filtered chunks: 0
+
+Expected relevant sections:
+  - 01-payments-high-latency.md | Diagnosis
+  - 01-payments-high-latency.md | Prevention
+
+Expected primary sections:
+  - 01-payments-high-latency.md | Prevention
+
+RAW RETRIEVAL RANKING
+  Rank 1
+    Chunk ID: bd108ff5-9da7-416b-ae07-0617bbb4e833
+    Document: 01-payments-high-latency.md
+    Section: Symptoms
+    Chunk index: 1
+    Cosine distance: 0.262404
+    Relevance: UNEXPECTED_SECTION
+    Selection: SELECTED
+
+  Rank 2
+    Chunk ID: 8a9487db-838b-4d5f-beee-2206d92eeccf
+    Document: 01-payments-high-latency.md
+    Section: Diagnosis
+    Chunk index: 3
+    Cosine distance: 0.298941
+    Relevance: RELEVANT_SECTION
+    Selection: SELECTED
+
+  Rank 3
+    Chunk ID: 731432bc-f7c1-4311-985e-d3d2409afb26
+    Document: 01-payments-high-latency.md
+    Section: Prevention
+    Chunk index: 6
+    Cosine distance: 0.299801
+    Relevance: PRIMARY_SECTION
+    Selection: SELECTED
+
+
+SELECTED RETRIEVAL RANKING
+  Rank 1
+    Chunk ID: bd108ff5-9da7-416b-ae07-0617bbb4e833
+    Document: 01-payments-high-latency.md
+    Section: Symptoms
+    Chunk index: 1
+    Cosine distance: 0.262404
+    Relevance: UNEXPECTED_SECTION
+    Selection: SELECTED
+
+  Rank 2
+    Chunk ID: 8a9487db-838b-4d5f-beee-2206d92eeccf
+    Document: 01-payments-high-latency.md
+    Section: Diagnosis
+    Chunk index: 3
+    Cosine distance: 0.298941
+    Relevance: RELEVANT_SECTION
+    Selection: SELECTED
+
+  Rank 3
+    Chunk ID: 731432bc-f7c1-4311-985e-d3d2409afb26
+    Document: 01-payments-high-latency.md
+    Section: Prevention
+    Chunk index: 6
+    Cosine distance: 0.299801
+    Relevance: PRIMARY_SECTION
+    Selection: SELECTED
+
+
+QUESTION METRICS
+Precision@K: 66.67%
+Recall@K: 100.00%
+Reciprocal rank@K: 0.333333
+Primary section accuracy@1: 0.00%
+Document coverage@K: 100.00%
+Primary section coverage@K: 100.00%
+Document contamination ratio@K: 0.00%
+Section contamination ratio@K: 33.33%
+Document contaminated: false
+Rejection outcome: CORRECT_ACCEPTANCE
+
+================================================================================
+AGGREGATE BENCHMARK SUMMARY
+================================================================================
+
+RETRIEVAL STATISTICS
+Total raw retrieved chunks: 30
+Total selected chunks: 30
+Total filtered chunks: 0
+Mean raw retrieved chunks: 3.000000
+Mean selected chunks: 3.000000
+
+RELEVANCE AND RANKING METRICS
+Mean Precision@K: 70.00%
+Mean Recall@K: 73.33%
+MRR@K: 0.550000
+Primary section accuracy@1: 20.00%
+
+COVERAGE METRICS
+Mean document coverage@K: 100.00%
+Mean primary section coverage@K: 100.00%
+
+CONTAMINATION METRICS
+Mean document contamination ratio@K: 0.00%
+Mean section contamination ratio@K: 30.00%
+Document contaminated questions: 0
+Document contamination rate: 0.00%
+
+REJECTION METRICS
+Correct acceptance count: 10
+False acceptance count: 0
+Correct rejection count: 0
+False rejection count: 0
+Correct acceptance rate: 100.00%
+False acceptance rate: N/A
+Correct rejection rate: N/A
+False rejection rate: 0.00%
+Rejection decision accuracy: 100.00%
+
+================================================================================
+FAILURE DIAGNOSTICS
+================================================================================
+
+FALSE REJECTIONS (0)
+  None
+
+FALSE ACCEPTANCES (0)
+  None
+
+DOCUMENT CONTAMINATION (0)
+  None
+
+INCOMPLETE PRIMARY SECTION COVERAGE (0)
+  None
+
+INCORRECT OR MISSING TOP-RANKED PRIMARY SECTION (8)
+  - reg-01-payments-diagnosis | Checkout is timing out and p95 latency is over 2 seconds. What should I check first?
+  - reg-02-payments-pool | How do I tell whether payment timeouts are caused by the database connection pool?
+  - reg-03-auth-invalid-token | Users get "invalid token" right after logging in. What is the most likely cause?
+  - reg-04-auth-jwks | After a signing-key rotation, some Auth Service instances reject tokens and others do not. What do I do?
+  - reg-05-postgres-stale | Reports show stale data and recent records are missing from the read replica. How do I diagnose it?
+  - reg-07-aks-crashloop | After a deployment, pods are in CrashLoopBackOff and the service returns 503. What do I check first?
+  - reg-09-aks-rollback | I cannot find the cause of a CrashLoopBackOff within 15 minutes. What should I do?
+  - reg-10-payments-prevention | What should I monitor to catch payment latency problems before customers notice?
+
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.882 s -- in com.enterprise.rag.evaluation.RagRetrievalEvaluationTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  8.030 s
+[INFO] Finished at: 2026-12-18T14:29:25-06:00
+[INFO] ------------------------------------------------------------------------

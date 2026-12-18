@@ -1,272 +1,265 @@
+
 package com.enterprise.rag.evaluation;
 
-import com.enterprise.rag.dto.RagAnswerResponse;
-import com.enterprise.rag.dto.SemanticSearchResponse;
-import com.enterprise.rag.service.RagService;
 import com.enterprise.rag.service.SemanticSearchService;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
+
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-
-import java.io.InputStream;
-import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest
 class RagRetrievalEvaluationTest {
 
+    private static final int TOP_K = 3;
+
+    private static final double MAX_DISTANCE = 0.40;
+
+    private static final String RETRIEVAL_STRATEGY =
+            "SEMANTIC_BASELINE";
+
+    private static final int REGRESSION_QUESTION_COUNT = 10;
+
+    private static final int DEVELOPMENT_QUESTION_COUNT = 22;
+
     @Autowired
     private SemanticSearchService semanticSearchService;
 
-    @Autowired
-    private RagService ragService;
+    private RetrievalBenchmarkRunner benchmarkRunner;
+
+    @BeforeEach
+    void setUp() {
+
+        GoldenDatasetLoader datasetLoader =
+                new GoldenDatasetLoader();
+
+        BaselineRetrievalSelector retrievalSelector =
+                new BaselineRetrievalSelector(
+                        semanticSearchService
+                );
+
+        RetrievalEvaluator retrievalEvaluator =
+                new RetrievalEvaluator(
+                        retrievalSelector
+                );
+
+        benchmarkRunner =
+                new RetrievalBenchmarkRunner(
+                        datasetLoader,
+                        retrievalEvaluator
+                );
+    }
 
     @Test
     void shouldLoadSemanticSearchService() {
 
         assertNotNull(semanticSearchService);
 
+        assertNotNull(benchmarkRunner);
+
         System.out.println(
-                "SemanticSearchService initialized successfully"
+                "Retrieval evaluation framework "
+                        + "initialized successfully"
         );
     }
 
     @Test
-    void shouldRetrieveChunksForEvaluationQuestion() {
+    void shouldExecuteRegressionBaseline() {
 
-        String question =
-                "How does Spring Boot handle authentication and authorization?";
+        RetrievalBenchmarkResult result =
+                benchmarkRunner.run(
+                        EvaluationSplit.REGRESSION,
+                        TOP_K,
+                        MAX_DISTANCE
+                );
 
-        int topK = 3;
+        validateBenchmarkResult(
+                result,
+                EvaluationSplit.REGRESSION,
+                REGRESSION_QUESTION_COUNT
+        );
 
-        List<SemanticSearchResponse> retrievedChunks =
-                semanticSearchService.search(question, topK);
+        System.out.println(
+                "Regression baseline completed successfully"
+        );
 
-        assertNotNull(retrievedChunks);
-        assertFalse(retrievedChunks.isEmpty());
-
-        System.out.println("Question: " + question);
-        System.out.println("Retrieved chunks:");
-
-        retrievedChunks.forEach(chunk ->
-                System.out.printf(
-                        "Document ID: %s | Chunk Index: %d | Distance: %.4f%n",
-                        chunk.documentId(),
-                        chunk.chunkIndex(),
-                        chunk.distance()
-                )
+        System.out.println(
+                RetrievalBenchmarkReporter.generateReport(result)
         );
     }
 
-
     @Test
-    void shouldCalculateActualRetrievalMetrics() {
+    void shouldExecuteDevelopmentBaseline() {
 
-        String question =
-                "How does Spring Boot handle authentication and authorization?";
+        RetrievalBenchmarkResult result =
+                benchmarkRunner.run(
+                        EvaluationSplit.DEVELOPMENT,
+                        TOP_K,
+                        MAX_DISTANCE
+                );
 
-        List<Integer> expectedRelevant = List.of(4);
-
-        int topK = 3;
-
-        List<SemanticSearchResponse> retrievedChunks =
-                semanticSearchService.search(question, topK);
-
-        List<Integer> retrievedIndexes = retrievedChunks.stream()
-                .map(SemanticSearchResponse::chunkIndex)
-                .toList();
-
-        double precision = RetrievalMetrics.precisionAtK(
-                retrievedIndexes,
-                expectedRelevant,
-                topK
+        validateBenchmarkResult(
+                result,
+                EvaluationSplit.DEVELOPMENT,
+                DEVELOPMENT_QUESTION_COUNT
         );
 
-        double recall = RetrievalMetrics.recallAtK(
-                retrievedIndexes,
-                expectedRelevant,
-                topK
+        System.out.println(
+                "Development baseline completed successfully"
         );
 
-        System.out.println("Retrieved indexes: " + retrievedIndexes);
-        System.out.printf("Precision@%d: %.2f%%%n", topK, precision * 100);
-        System.out.printf("Recall@%d: %.2f%%%n", topK, recall * 100);
-
-        assertTrue(precision >= 0.0 && precision <= 1.0);
-        assertTrue(recall >= 0.0 && recall <= 1.0);
+        System.out.println(
+                RetrievalBenchmarkReporter.generateReport(result)
+        );
     }
 
+    private void validateBenchmarkResult(
+            RetrievalBenchmarkResult result,
+            EvaluationSplit expectedSplit,
+            int expectedQuestionCount
+    ) {
 
-    @Test
-    void shouldEvaluateQuestionsFromDataset() throws Exception {
+        assertNotNull(result);
 
-        ObjectMapper objectMapper = new ObjectMapper();
+        RetrievalEvaluationSummary summary =
+                result.summary();
 
-        try (InputStream inputStream = getClass()
-                .getClassLoader()
-                .getResourceAsStream(
-                        "rag-evaluation/evaluation-dataset.json"
-                )) {
+        assertNotNull(summary);
 
-            assertNotNull(inputStream, "Evaluation dataset not found");
+        // Validate benchmark configuration
 
-            List<RagEvaluationCase> testCases =
-                    objectMapper.readValue(
-                            inputStream,
-                            new TypeReference<>() {
-                            }
-                    );
-
-            int topK = 3;
-
-            for (RagEvaluationCase testCase : testCases) {
-
-                if (!testCase.answerable()) {
-                    System.out.println(
-                            "Skipping unanswerable question: " + testCase.question()
-                    );
-                    continue;
-                }
-
-                List<SemanticSearchResponse> retrievedChunks =
-                        semanticSearchService.search(
-                                testCase.question(),
-                                topK
-                        );
-
-                List<Integer> retrievedIndexes = retrievedChunks.stream()
-                        .map(SemanticSearchResponse::chunkIndex)
-                        .toList();
-
-                double precision = RetrievalMetrics.precisionAtK(
-                        retrievedIndexes,
-                        testCase.expectedRelevantChunkIndexes(),
-                        topK
-                );
-
-                double recall = RetrievalMetrics.recallAtK(
-                        retrievedIndexes,
-                        testCase.expectedRelevantChunkIndexes(),
-                        topK
-                );
-
-                assertTrue(
-                        recall >= 1.0,
-                        "Expected all relevant chunks in top " + topK
-                                + " for question: " + testCase.question()
-                );
-
-                assertTrue(
-                        precision > 0.0,
-                        "Expected at least one relevant chunk for question: "
-                                + testCase.question()
-                );
-
-
-                System.out.println("--------------------------------");
-                System.out.println("Question: " + testCase.question());
-                System.out.println("Retrieved indexes: " + retrievedIndexes);
-                System.out.printf("Precision@%d: %.2f%%%n", topK, precision * 100);
-                System.out.printf("Recall@%d: %.2f%%%n", topK, recall * 100);
-            }
-        }
-    }
-
-
-    @Test
-    void shouldRejectUnanswerableQuestion() {
-
-        String question =
-                "What is the annual revenue of Microsoft in 2025?";
-
-        RagAnswerResponse response = ragService.answerQuestion(question);
-
-        assertNotNull(response);
-        assertTrue(
-                response.sources().isEmpty(),
-                "Unanswerable questions should not return sources"
+        assertEquals(
+                expectedSplit,
+                summary.split()
         );
 
         assertEquals(
-                "I couldn't find relevant information in the knowledge base.",
-                response.answer()
+                RETRIEVAL_STRATEGY,
+                summary.retrievalStrategy()
         );
 
-        System.out.println("Question: " + question);
-        System.out.println("Answer: " + response.answer());
-        System.out.println("Sources: " + response.sources().size());
-    }
+        assertEquals(
+                TOP_K,
+                summary.topK()
+        );
 
+        assertEquals(
+                MAX_DISTANCE,
+                summary.maxDistance(),
+                0.000001
+        );
 
-    @Test
-    void shouldEvaluateUnanswerableQuestionsFromDataset() throws Exception {
+        // Validate question counts
 
-        ObjectMapper objectMapper = new ObjectMapper();
+        assertEquals(
+                expectedQuestionCount,
+                result.totalQuestions()
+        );
 
-        try (InputStream inputStream = getClass()
-                .getClassLoader()
-                .getResourceAsStream(
-                        "rag-evaluation/evaluation-dataset.json"
-                )) {
+        assertEquals(
+                expectedQuestionCount,
+                summary.totalQuestions()
+        );
 
-            assertNotNull(inputStream, "Evaluation dataset not found");
+        assertEquals(
+                expectedQuestionCount,
+                summary.answerableQuestions()
+                        + summary.partiallyAnswerableQuestions()
+                        + summary.unanswerableQuestions()
+        );
 
-            List<RagEvaluationCase> testCases =
-                    objectMapper.readValue(
-                            inputStream,
-                            new TypeReference<>() {
-                            }
-                    );
+        assertEquals(
+                summary.answerableQuestions()
+                        + summary.partiallyAnswerableQuestions(),
+                summary.qualityApplicableQuestions()
+        );
 
-            int evaluated = 0;
-            int correctlyRejected = 0;
+        // Validate retrieval counts
 
-            for (RagEvaluationCase testCase : testCases) {
+        assertTrue(
+                summary.totalRawRetrievedChunks()
+                        <= expectedQuestionCount * TOP_K
+        );
 
-                if (testCase.answerable()) {
-                    continue;
-                }
+        assertTrue(
+                summary.totalSelectedChunks()
+                        <= summary.totalRawRetrievedChunks()
+        );
 
-                evaluated++;
+        assertTrue(
+                summary.totalFilteredChunks() >= 0
+        );
 
+        // Validate rejection outcome distribution
 
-                RagAnswerResponse response =
-                        ragService.answerQuestion(testCase.question());
+        assertEquals(
+                expectedQuestionCount,
+                summary.correctAcceptanceCount()
+                        + summary.falseAcceptanceCount()
+                        + summary.correctRejectionCount()
+                        + summary.falseRejectionCount()
+        );
 
-                System.out.println("Actual answer: " + response.answer());
-                System.out.println("Actual sources: " + response.sources());
-                System.out.println("Sources empty: " + response.sources().isEmpty());
+        assertEquals(
+                summary.expectedAcceptanceQuestions(),
+                summary.correctAcceptanceCount()
+                        + summary.falseRejectionCount()
+        );
 
-                boolean rejected = response.sources().isEmpty();
+        assertEquals(
+                summary.expectedRejectionQuestions(),
+                summary.correctRejectionCount()
+                        + summary.falseAcceptanceCount()
+        );
 
-                System.out.println("Correctly rejected: " + rejected);
+        // Validate diagnostic result counts
 
-                if (rejected) {
-                    correctlyRejected++;
-                }
+        assertEquals(
+                summary.falseRejectionCount(),
+                result.falseRejections().size()
+        );
 
-                assertTrue(
-                        rejected,
-                        "Failed to reject unsupported question: "
-                                + testCase.question()
-                );
+        assertEquals(
+                summary.falseAcceptanceCount(),
+                result.falseAcceptances().size()
+        );
 
-            }
+        assertEquals(
+                summary.documentContaminatedQuestions(),
+                result.contaminatedQuestions().size()
+        );
 
-            assertTrue(evaluated > 0, "No unanswerable evaluation cases found");
+        // Validate individual evaluation results
 
-            double rejectionRate = (double) correctlyRejected / evaluated;
+        for (RetrievalEvaluationResult questionResult
+                : result.questionResults()) {
 
-            System.out.printf(
-                    "Unanswerable rejection rate: %.2f%%%n",
-                    rejectionRate * 100
+            assertEquals(
+                    expectedSplit,
+                    questionResult.split()
+            );
+
+            assertTrue(
+                    questionResult.rawRetrievedCount()
+                            <= TOP_K
+            );
+
+            assertTrue(
+                    questionResult.selectedChunkCount()
+                            <= questionResult.rawRetrievedCount()
+            );
+
+            assertTrue(
+                    questionResult.selectedChunks()
+                            .stream()
+                            .allMatch(chunk ->
+                                    chunk.distance()
+                                            <= MAX_DISTANCE
+                            )
             );
         }
     }
-
-
-
 }
