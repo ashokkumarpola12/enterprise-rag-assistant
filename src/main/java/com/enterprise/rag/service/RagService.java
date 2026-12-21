@@ -12,6 +12,9 @@ import java.util.List;
 import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import com.enterprise.rag.retrieval.RetrievalStrategy;
+import com.enterprise.rag.retrieval.RetrievalConfig;
+import com.enterprise.rag.retrieval.RetrievalOutcome;
 
 @Service
 public class RagService {
@@ -29,14 +32,26 @@ public class RagService {
     @Value("${rag.retrieval.final-top-k}")
     private int finalTopK;
 
-    @Value("${rag.retrieval.reranking-enabled}")
-    private boolean rerankingEnabled;
+    @Value("${rag.retrieval.strategy}")
+    private RetrievalStrategy retrievalStrategy;
 
 
     public RagService(SemanticSearchService semanticSearchService, AnswerGenerationService answerGenerationService, RetrievalReranker retrievalReranker) {
         this.semanticSearchService = semanticSearchService;
         this.answerGenerationService = answerGenerationService;
         this.retrievalReranker = retrievalReranker;
+    }
+    private RetrievalConfig buildRetrievalConfig() {
+
+        return new RetrievalConfig(
+                retrievalStrategy,
+                candidateTopK,
+                finalTopK,
+                maxDistance,
+                0.30,
+                1.0,
+                RetrievalConfig.GateConfig.defaults()
+        );
     }
 
     public RagAnswerResponse answerQuestion(String question){
@@ -48,81 +63,110 @@ public class RagService {
         }
         //Step 1: Retrieve relevant document chunks
 
-        int retrievalTopK = rerankingEnabled
-                ? candidateTopK
-                : finalTopK;
+        // Step 1: Retrieve relevant document chunks
+
+        RetrievalConfig config = buildRetrievalConfig();
 
         List<SemanticSearchResponse> retrievedChunks =
-                semanticSearchService.search(question, retrievalTopK);
+                semanticSearchService.search(
+                        question,
+                        config.candidateK()
+                );
+
+// Apply distance threshold once.
 
         List<SemanticSearchResponse> candidates =
                 retrievedChunks.stream()
-                        .filter(chunk -> chunk.distance() <= maxDistance)
+                        .filter(chunk ->
+                                chunk.distance() <= config.maxDistance()
+                        )
                         .toList();
 
         log.info(
-                "RAG retrieval: rerankingEnabled={}, requestedTopK={}, "
+                "RAG retrieval: strategy={}, requestedTopK={}, "
                         + "retrieved={}, accepted={}, rejected={}, maxDistance={}",
-                rerankingEnabled,
-                retrievalTopK,
+                config.strategy(),
+                config.candidateK(),
                 retrievedChunks.size(),
                 candidates.size(),
                 retrievedChunks.size() - candidates.size(),
-                maxDistance
+                config.maxDistance()
         );
 
-        List<SemanticSearchResponse> chunks;
+// Execute strategy-aware retrieval.
 
-        if (rerankingEnabled) {
+        RetrievalOutcome outcome =
+                retrievalReranker.rerank(
+                        question,
+                        candidates,
+                        config
+                );
 
-            List<RankedChunk> rankedChunks =
-                    retrievalReranker.rerank(
-                            question,
-                            candidates,
-                            finalTopK
-                    );
-            if (log.isDebugEnabled()) {
+// Log selected chunk ranking details.
 
-                for (int i = 0; i < rankedChunks.size(); i++) {
+        if (log.isDebugEnabled()) {
 
-                    RankedChunk ranked = rankedChunks.get(i);
+            for (int i = 0; i < outcome.selectedChunks().size(); i++) {
 
-                    log.debug(
-                            "RAG ranking: rank={}, documentId={}, filename={}, "
-                                    + "section={}, chunkIndex={}, distance={}, "
-                                    + "semanticSimilarity={}, documentBoost={}, "
-                                    + "sectionBoost={}, finalScore={}",
-                            i + 1,
-                            ranked.chunk().documentId(),
-                            ranked.chunk().filename(),
-                            ranked.chunk().sectionHeading(),
-                            ranked.chunk().chunkIndex(),
-                            ranked.chunk().distance(),
-                            ranked.semanticSimilarity(),
-                            ranked.documentBoost(),
-                            ranked.sectionBoost(),
-                            ranked.finalScore()
-                    );
-                }
+                RankedChunk ranked =
+                        outcome.selectedChunks().get(i);
+
+                log.debug(
+                        "RAG ranking: strategy={}, rank={}, documentId={}, "
+                                + "filename={}, section={}, chunkIndex={}, "
+                                + "distance={}, semanticSimilarity={}, "
+                                + "documentBoost={}, sectionBoost={}, finalScore={}",
+                        outcome.strategy(),
+                        i + 1,
+                        ranked.chunk().documentId(),
+                        ranked.chunk().filename(),
+                        ranked.chunk().sectionHeading(),
+                        ranked.chunk().chunkIndex(),
+                        ranked.chunk().distance(),
+                        ranked.semanticSimilarity(),
+                        ranked.documentBoost(),
+                        ranked.sectionBoost(),
+                        ranked.finalScore()
+                );
             }
-
-            chunks = rankedChunks.stream()
-                    .map(RankedChunk::chunk)
-                    .toList();
-
-        } else {
-
-            chunks = candidates.stream()
-                    .limit(finalTopK)
-                    .toList();
         }
 
+// Log document gate decisions when applicable.
+
+        if (log.isDebugEnabled()) {
+
+            for (var decision : outcome.gateDecisions()) {
+
+                log.debug(
+                        "RAG document gate: documentId={}, admitted={}, "
+                                + "reason={}, minimumDistance={}, "
+                                + "distanceGap={}, bestFinalScore={}",
+                        decision.documentId(),
+                        decision.admitted(),
+                        decision.reason(),
+                        decision.minimumDistance(),
+                        decision.distanceGap(),
+                        decision.bestFinalScore()
+                );
+            }
+        }
+
+// Extract final selected chunks for context construction.
+
+        List<SemanticSearchResponse> chunks =
+                outcome.selectedChunks().stream()
+                        .map(RankedChunk::chunk)
+                        .toList();
+
         log.info(
-                "RAG context selection: rerankingEnabled={}, "
-                        + "finalTopK={}, selectedChunks={}",
-                rerankingEnabled,
-                finalTopK,
-                chunks.size()
+                "RAG context selection: strategy={}, intent={}, "
+                        + "accepted={}, ranked={}, finalTopK={}, selectedChunks={}",
+                outcome.strategy(),
+                outcome.intent(),
+                outcome.acceptedCount(),
+                outcome.rankedCount(),
+                config.finalK(),
+                outcome.selectedCount()
         );
         if(chunks.isEmpty()){
             return new RagAnswerResponse(question,"I couldn't find relevant information in the knowledge base.",
