@@ -1,4 +1,3 @@
-
 package com.enterprise.rag.evaluation;
 
 import com.enterprise.rag.dto.SemanticSearchResponse;
@@ -449,4 +448,19 @@ class BaselineRetrievalSelectorTest {
 
 
 
+    @Test
+    void shouldRetainExpandedPoolWithoutFinalTruncation() {
+        UUID document = UUID.randomUUID();
+        var chunks = java.util.stream.IntStream.range(0, 10)
+                .mapToObj(i -> createChunk(document, "Diagnosis", i, i < 7 ? 0.40 : 0.45))
+                .toList();
+        when(semanticSearchService.search(QUESTION, 10)).thenReturn(chunks);
+        var pool = selector.retrieve(QUESTION, 10, MAX_DISTANCE);
+        assertEquals(10, pool.rawRetrievedCount());
+        assertEquals(chunks.subList(0, 7), pool.acceptedCandidates());
+        assertEquals(3, pool.distanceFilteredCount());
+        assertThrows(UnsupportedOperationException.class, () -> pool.acceptedCandidates().clear());
+        verify(semanticSearchService).search(QUESTION, 10);
+        verifyNoMoreInteractions(semanticSearchService);
+    }
 }

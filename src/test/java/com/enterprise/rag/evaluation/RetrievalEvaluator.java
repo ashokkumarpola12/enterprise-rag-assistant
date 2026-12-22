@@ -1,7 +1,8 @@
-
 package com.enterprise.rag.evaluation;
 
 import java.util.List;
+import java.util.function.Supplier;
+import com.enterprise.rag.retrieval.*;
 import java.util.Objects;
 
 public final class RetrievalEvaluator {
@@ -24,6 +25,22 @@ public final class RetrievalEvaluator {
             double maxDistance
     ) {
 
+        return evaluateSelection(testCase, topK, maxDistance, RETRIEVAL_STRATEGY,
+                () -> retrievalSelector.select(testCase.question(), topK, maxDistance));
+    }
+
+    public RetrievalEvaluationResult evaluate(GoldenEvaluationCase testCase,
+                                              CandidatePool pool, RetrievalOutcome outcome) {
+        RetrievalConfig config = outcome.config();
+        return evaluateSelection(testCase, config.finalK(), config.maxDistance(),
+                config.strategy().name(), () -> new RetrievalSelection(
+                        pool.rawRetrievedChunks(), outcome.selectedChunks().stream()
+                        .map(RankedChunk::chunk).toList()));
+    }
+
+    private RetrievalEvaluationResult evaluateSelection(GoldenEvaluationCase testCase,
+                                                        int topK, double maxDistance, String strategy,
+                                                        Supplier<RetrievalSelection> selectionSupplier) {
         Objects.requireNonNull(testCase, "Evaluation case must not be null");
 
         Answerability answerability = Objects.requireNonNull(
@@ -44,12 +61,7 @@ public final class RetrievalEvaluator {
                 );
 
         // Step 3: Execute baseline retrieval
-        RetrievalSelection selection =
-                retrievalSelector.select(
-                        testCase.question(),
-                        topK,
-                        maxDistance
-                );
+        RetrievalSelection selection = selectionSupplier.get();
 
         // Step 4: Map actual selected chunks
         List<DocumentSectionKey> retrievedSections =
@@ -67,7 +79,7 @@ public final class RetrievalEvaluator {
         // Step 6: Determine metric applicability
         boolean qualityApplicable =
                 answerability == Answerability.ANSWERABLE
-                || answerability == Answerability.PARTIALLY_ANSWERABLE;
+                        || answerability == Answerability.PARTIALLY_ANSWERABLE;
 
         double precision = Double.NaN;
         double recall = Double.NaN;
@@ -151,7 +163,7 @@ public final class RetrievalEvaluator {
                 testCase.question(),
                 answerability,
 
-                RETRIEVAL_STRATEGY,
+                strategy,
                 topK,
                 maxDistance,
 

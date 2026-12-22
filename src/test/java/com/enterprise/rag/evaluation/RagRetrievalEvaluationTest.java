@@ -1,4 +1,3 @@
-
 package com.enterprise.rag.evaluation;
 
 import com.enterprise.rag.service.SemanticSearchService;
@@ -12,6 +11,8 @@ import org.springframework.boot.test.context.SpringBootTest;
 import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest
+@org.junit.jupiter.api.Tag("benchmark")
+@org.junit.jupiter.api.condition.EnabledIfSystemProperty(named="rag.benchmark", matches="true")
 class RagRetrievalEvaluationTest {
 
     private static final int TOP_K = 3;

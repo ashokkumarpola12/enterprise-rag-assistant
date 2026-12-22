@@ -1,4 +1,3 @@
-
 package com.enterprise.rag.evaluation;
 
 import com.enterprise.rag.dto.SemanticSearchResponse;
@@ -27,25 +26,19 @@ public final class BaselineRetrievalSelector {
             double maxDistance
     ) {
 
-        validateInputs(question, topK, maxDistance);
+        CandidatePool pool = retrieve(question, topK, maxDistance);
+        return new RetrievalSelection(pool.rawRetrievedChunks(), pool.acceptedCandidates());
+    }
 
-        List<SemanticSearchResponse> rawRetrievedChunks =
-                semanticSearchService.search(question, topK);
-
-        validateRetrievedChunks(rawRetrievedChunks, topK);
-
-        List<SemanticSearchResponse> selectedChunks =
-                rawRetrievedChunks.stream()
-                        .filter(chunk ->
-                                chunk.distance() <= maxDistance
-                        )
-                        .limit(topK)
-                        .toList();
-
-        return new RetrievalSelection(
-                rawRetrievedChunks,
-                selectedChunks
-        );
+    public CandidatePool retrieve(String question, int candidateK, double maxDistance) {
+        validateInputs(question, candidateK, maxDistance);
+        List<SemanticSearchResponse> raw = semanticSearchService.search(question, candidateK);
+        validateRetrievedChunks(raw, candidateK);
+        if (raw.stream().anyMatch(chunk -> chunk.documentId() == null)) {
+            throw new IllegalStateException("Missing document ID");
+        }
+        return new CandidatePool(raw, raw.stream()
+                .filter(chunk -> chunk.distance() <= maxDistance).toList());
     }
 
     private void validateInputs(
